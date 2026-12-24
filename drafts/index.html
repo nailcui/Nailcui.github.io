@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1d232b">
+<title>首页改版 · 草稿对比</title>
+<style>
+  :root{
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:#1d232b; color:#e8ecf3; font-family:var(--sans);
+    display:flex; flex-direction:column;
+    padding-top:env(safe-area-inset-top);
+  }
+  header{
+    flex:none; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:12px 16px calc(12px);
+    border-bottom:1px solid rgba(255,255,255,.09);
+    background:rgba(255,255,255,.03);
+  }
+  .t{font-size:14px; font-weight:600; letter-spacing:.03em; margin-right:2px}
+  .tabs{display:flex; gap:6px}
+  .tab{
+    border:1px solid rgba(255,255,255,.16); background:transparent; color:#c6cfdd;
+    font-family:inherit; font-size:13px; border-radius:999px; padding:5px 14px; cursor:pointer;
+  }
+  .tab.on{background:#e8ecf3; color:#1d232b; border-color:#e8ecf3; font-weight:600}
+  .open{
+    margin-left:auto; font-size:12.5px; color:#9fb0c8; text-decoration:none;
+    border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:5px 12px;
+  }
+  .open:hover{color:#fff}
+  .note{font-size:12px; color:#8494ab; width:100%}
+  iframe{flex:1; width:100%; border:none; background:#fafafa}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="t">首页改版 · 草稿对比</span>
+  <div class="tabs" role="tablist" aria-label="草稿切换">
+    <button type="button" class="tab on" data-s="./home-a.html" role="tab" aria-selected="true">A · 门户 Bento</button>
+    <button type="button" class="tab" data-s="./home-b.html" role="tab" aria-selected="false">B · 深色星轨</button>
+    <button type="button" class="tab" data-s="./home-c.html" role="tab" aria-selected="false">C · 杂志编辑</button>
+    <button type="button" class="tab" data-s="./home-d.html" role="tab" aria-selected="false">D · 旅行线路图</button>
+  </div>
+  <a class="open" id="openBtn" href="./home-a.html" target="_blank" rel="noopener">新窗口打开 ↗</a>
+  <div class="note">四版都是完整可点的草稿（链接指向真实页面）；也可以直接访问 /drafts/home-a.html ～ home-d.html。选定某一版后告诉我，我再细化并把首页正式换掉。</div>
+</header>
+
+<iframe id="frame" src="./home-a.html" title="草稿预览"></iframe>
+
+<script>
+  var KEY = 'drafts:home:pick';
+  var frame = document.getElementById('frame');
+  var openBtn = document.getElementById('openBtn');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+  function pick(btn){
+    tabs.forEach(function(b){
+      var on = b === btn;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    frame.src = btn.dataset.s;
+    openBtn.href = btn.dataset.s;
+    try { localStorage.setItem(KEY, btn.dataset.s); } catch(e){}
+  }
+  tabs.forEach(function(b){ b.addEventListener('click', function(){ pick(b); }); });
+
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved){
+      var hit = tabs.filter(function(b){ return b.dataset.s === saved; })[0];
+      if (hit) pick(hit);
+    }
+  } catch(e){}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f7f5ef">
+<title>Nailcui · 个人主页（草稿 D · 旅行线路图）</title>
+<style>
+  :root{
+    --paper:#f7f5ef; --ink:#22303c; --muted:#6f7d75;
+    --pine:#2f6d5a; --coral:#e0724f;
+    --line:#e3e0d5; --card:#ffffff;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:var(--sans); font-size:15px; line-height:1.7;
+    padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(47,109,90,.16)}
+
+  /* ── Hero ─────────────────────────── */
+  .hero{position:relative; overflow:hidden; padding:calc(64px + env(safe-area-inset-top)) 24px 118px}
+  .hero-in{max-width:880px; margin:0 auto; position:relative; z-index:2}
+  .kicker{font-size:12px; letter-spacing:.3em; color:var(--pine); font-weight:600}
+  h1{font-size:clamp(30px,6vw,50px); line-height:1.25; margin:12px 0 12px; letter-spacing:.01em}
+  h1 .hl{color:var(--pine); border-bottom:3px solid rgba(224,114,79,.55); padding-bottom:2px}
+  .tagline{color:var(--muted); max-width:560px}
+  .stats{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+  .stat{
+    font-size:12.5px; color:var(--pine); background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:5px 12px;
+  }
+  .stat b{font-weight:700; color:var(--ink)}
+
+  /* 走过的线路（装饰） */
+  .route{display:flex; align-items:center; gap:0; margin-top:30px; max-width:520px}
+  .stop{flex:none; text-align:center; position:relative; padding:0 4px}
+  .stop i{
+    display:block; width:11px; height:11px; border-radius:50%; margin:0 auto 6px;
+    background:var(--coral); border:2px solid #fff; box-shadow:0 0 0 1.5px var(--coral);
+  }
+  .stop.end i{background:var(--pine); box-shadow:0 0 0 1.5px var(--pine)}
+  .stop span{font-size:11.5px; color:var(--muted); letter-spacing:.06em}
+  .hop{flex:1; border-top:2px dashed rgba(47,109,90,.45); margin:0 2px 20px; min-width:14px}
+
+  /* 山峦剪影 */
+  .mountains{position:absolute; left:0; right:0; bottom:-2px; z-index:1; pointer-events:none}
+  .mountains svg{display:block; width:100%; height:120px}
+
+  /* ── 站点线路 ─────────────────────── */
+  .sec-title{
+    max-width:880px; margin:6px auto 26px; padding:0 24px;
+    font-size:12px; letter-spacing:.3em; color:var(--muted);
+    display:flex; align-items:center; gap:14px;
+  }
+  .sec-title::after{content:""; flex:1; border-top:1px solid var(--line)}
+
+  .stations{position:relative; max-width:880px; margin:0 auto; padding:0 24px 10px}
+  /* 中央虚线 */
+  .stations::before{
+    content:""; position:absolute; left:50%; top:10px; bottom:10px;
+    border-left:2px dashed rgba(47,109,90,.35);
+  }
+  .station{position:relative; width:calc(50% - 46px); margin-bottom:22px}
+  .station:nth-child(even){margin-left:calc(50% + 46px)}
+  /* 连接小线 + 中线上的圆点 */
+  .station::after{
+    content:""; position:absolute; top:30px; width:46px;
+    border-top:2px dashed rgba(47,109,90,.35);
+  }
+  .station:nth-child(odd)::after{right:-46px}
+  .station:nth-child(even)::after{left:-46px}
+  .station::before{
+    content:""; position:absolute; top:24px; width:13px; height:13px; border-radius:50%;
+    background:var(--coral); border:2.5px solid #fff; box-shadow:0 0 0 1.5px var(--coral); z-index:1;
+  }
+  .station:nth-child(odd)::before{right:-53px}
+  .station:nth-child(even)::before{left:-53px}
+
+  .st-card{
+    display:block; background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px 16px;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .st-card:hover{transform:translateY(-2px); border-color:rgba(47,109,90,.5); box-shadow:0 10px 26px rgba(34,48,60,.08)}
+  .st-card:focus-visible{outline:2px solid var(--pine); outline-offset:2px}
+  .st-top{display:flex; align-items:center; gap:10px}
+  .st-ico{
+    width:36px; height:36px; border-radius:10px; flex:none; font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(47,109,90,.08); border:1px solid rgba(47,109,90,.16);
+  }
+  .st-card h2{font-size:16px; letter-spacing:.02em}
+  .idx{
+    margin-left:auto; flex:none; font-family:var(--mono); font-size:10.5px; color:var(--pine);
+    border:1px dashed rgba(47,109,90,.5); border-radius:999px; padding:1px 9px; letter-spacing:.08em;
+  }
+  .st-card p{font-size:13px; color:var(--muted); margin-top:8px}
+  .st-foot{margin-top:10px; font-family:var(--mono); font-size:11.5px; color:var(--pine)}
+  /* 终点卡 */
+  .station.next .st-card{border-style:dashed; background:rgba(255,255,255,.6)}
+  .station.next::before{background:var(--pine); box-shadow:0 0 0 1.5px var(--pine)}
+
+  /* ── 页脚 ─────────────────────────── */
+  footer{
+    border-top:1px solid var(--line); margin-top:34px;
+    padding:22px 24px calc(30px + env(safe-area-inset-bottom));
+    text-align:center; color:var(--muted); font-size:12.5px; line-height:2;
+  }
+  footer a{color:var(--pine)}
+  footer a:hover{text-decoration:underline; text-underline-offset:3px}
+
+  /* ── 响应式 ───────────────────────── */
+  @media (max-width:700px){
+    .hero{padding-bottom:96px}
+    .mountains svg{height:86px}
+    .route{max-width:100%}
+    .stop span{font-size:10.5px}
+    /* 左侧单轨 */
+    .stations{padding:0 18px 6px}
+    .stations::before{left:26px}
+    .station,
+    .station:nth-child(even){width:auto; margin-left:58px}
+    .station::after,
+    .station:nth-child(odd)::after,
+    .station:nth-child(even)::after{left:-32px; right:auto; width:32px}
+    .station::before,
+    .station:nth-child(odd)::before,
+    .station:nth-child(even)::before{left:-39px; right:auto}
+    .st-card{padding:15px 16px 13px}
+    .idx{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .st-card{transition:none}
+    .st-card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="mountains" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,120 L0,74 L150,44 L300,82 L470,34 L640,78 L820,40 L1000,80 L1180,48 L1330,76 L1440,58 L1440,120 Z" fill="#dde4d6"/>
+      <path d="M0,120 L0,92 L180,64 L360,96 L540,58 L720,92 L920,62 L1120,94 L1300,68 L1440,88 L1440,120 Z" fill="#cdd8c6"/>
+      <path d="M0,120 L0,104 L220,84 L430,106 L650,80 L870,104 L1080,84 L1290,106 L1440,92 L1440,120 Z" fill="#bccbb8"/>
+    </svg>
+  </div>
+  <div class="hero-in">
+    <p class="kicker">NAILCUI · 站点图册</p>
+    <h1>把去过的地方，<br>连成<span class="hl">一条线</span>。</h1>
+    <p class="tagline">我是 Nailcui，这里是它的站点图：行迹与地图、顺手做的小工具、给孩子搭的积木。全部纯静态，打开即用。</p>
+    <div class="stats">
+      <span class="stat">已点亮 <b>26</b> 城</span>
+      <span class="stat">行迹 <b>6</b> 组</span>
+      <span class="stat">河流 <b>113</b> 条</span>
+      <span class="stat">造型 <b>18</b> 款</span>
+    </div>
+    <div class="route" aria-hidden="true">
+      <div class="stop"><i></i><span>杭州</span></div>
+      <div class="hop"></div>
+      <div class="stop"><i></i><span>湘西</span></div>
+      <div class="hop"></div>
+      <div class="stop"><i></i><span>黄河</span></div>
+      <div class="hop"></div>
+      <div class="stop end"><i></i><span>丽江</span></div>
+    </div>
+  </div>
+</header>
+
+<h3 class="sec-title">沿 途 站 点</h3>
+
+<main class="stations">
+
+  <div class="station">
+    <a class="st-card" href="../fog.html">
+      <div class="st-top"><span class="st-ico">🌫</span><h2>世界迷雾</h2><span class="idx">第 1 站</span></div>
+      <p>此行最亮的风景：去过的城市把地图上的迷雾一片片点亮，行迹铺在最上层。</p>
+      <div class="st-foot">26 城已点亮 · 3 组行迹</div>
+    </a>
+  </div>
+
+  <div class="station">
+    <a class="st-card" href="../track.html">
+      <div class="st-top"><span class="st-ico">🧭</span><h2>行迹轨迹</h2><span class="idx">第 2 站</span></div>
+      <p>长线旅行路线图：G318、黄河之旅、彩云之南，按书里的一站站排的。</p>
+      <div class="st-foot">3 条长线 · 示意走廊</div>
+    </a>
+  </div>
+
+  <div class="station">
+    <a class="st-card" href="../rivers.html">
+      <div class="st-top"><span class="st-ico">🌊</span><h2>河流流域</h2><span class="idx">第 3 站</span></div>
+      <p>中国水系图：十大流域分色，放大后是密密麻麻的小支流。</p>
+      <div class="st-foot">113 条主河 · 6.3 万段支流</div>
+    </a>
+  </div>
+
+  <div class="station">
+    <a class="st-card" href="../tools/">
+      <div class="st-top"><span class="st-ico">🧰</span><h2>在线工具</h2><span class="idx">第 4 站</span></div>
+      <p>途中歇脚的驿站：JSON 格式化、文本对比、正则测试、白板速记，数据不出浏览器。</p>
+      <div class="st-foot">4 件工具 · 本地计算</div>
+    </a>
+  </div>
+
+  <div class="station">
+    <a class="st-card" href="../games/">
+      <div class="st-top"><span class="st-ico">🎮</span><h2>小游戏</h2><span class="idx">第 5 站</span></div>
+      <p>候车时的消遣：2048、贪吃蛇、记忆翻牌，和一款自己写物理的造桥游戏。</p>
+      <div class="st-foot">4 款 · 键盘触屏都可玩</div>
+    </a>
+  </div>
+
+  <div class="station">
+    <a class="st-card" href="../models/">
+      <div class="st-top"><span class="st-ico">🏗</span><h2>3D 模型</h2><span class="idx">第 6 站</span></div>
+      <p>随行的车库：手写 WebGL 的挖掘机、装载机、推土机，开着到处逛。</p>
+      <div class="st-foot">5 台工程车 · 可驾驶</div>
+    </a>
+  </div>
+
+  <div class="station">
+    <a class="st-card" href="../tiles/">
+      <div class="st-top"><span class="st-ico">🧩</span><h2>磁力片搭建</h2><span class="idx">第 7 站</span></div>
+      <p>亲子车厢：一步一片、自动吸附的 3D 搭建教学，从阳光小房子到呜呜小火车。</p>
+      <div class="st-foot">18 款造型 · 分步教学</div>
+    </a>
+  </div>
+
+  <div class="station">
+    <a class="st-card" href="../blocks/">
+      <div class="st-top"><span class="st-ico">🪵</span><h2>积木创意搭建</h2><span class="idx">第 8 站</span></div>
+      <p>木作工坊：阿基米德积木作品库，高塔、小桥、穹顶，看结构找灵感。</p>
+      <div class="st-foot">5 件作品 · 关键阶段</div>
+    </a>
+  </div>
+
+  <div class="station next">
+    <a class="st-card" href="https://github.com/nailcui" target="_blank" rel="noopener">
+      <div class="st-top"><span class="st-ico">🐙</span><h2>下一站 · GitHub</h2><span class="idx">终点</span></div>
+      <p>本站的源码都停在那里，欢迎来逛。</p>
+      <div class="st-foot">nailcui ↗</div>
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  线路图为示意 · 站点顺序即建站顺序 · 仅供参考<br>
+  © 2026 Nailcui · <a href="https://github.com/nailcui" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+</body>
+</html>

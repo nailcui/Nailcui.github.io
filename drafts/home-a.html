@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fafafa">
+<title>Nailcui · 个人主页（草稿 A · 门户 Bento）</title>
+<style>
+  :root{
+    --bg:#fafafa; --ink:#161616; --muted:#6b6b6b; --line:#e4e4e4;
+    --card:#ffffff; --accent:#0c7f6e; --accent-ink:#0a6b5d;
+    --radius:16px;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:15px; line-height:1.65;
+    padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(12,127,110,.16)}
+
+  /* ── 顶栏 ─────────────────────────── */
+  .nav{
+    position:sticky; top:0; z-index:10;
+    background:rgba(250,250,250,.86); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top);
+  }
+  .nav-in{
+    max-width:1080px; margin:0 auto; padding:12px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{font-weight:700; letter-spacing:.02em; font-size:16px}
+  .brand i{font-style:normal; color:var(--accent)}
+  .nav-r{display:flex; align-items:center; gap:14px; font-size:13px; color:var(--muted)}
+  .nav-r a:hover{color:var(--ink)}
+  .nav-r .dot-sep{color:var(--line)}
+
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+
+  /* ── Hero ─────────────────────────── */
+  .hero{padding:56px 0 36px}
+  .hi{font-size:14px; color:var(--muted); letter-spacing:.06em}
+  h1{font-size:clamp(30px,5vw,44px); line-height:1.2; letter-spacing:.01em; margin:6px 0 10px}
+  h1 em{font-style:normal; color:var(--accent)}
+  .tagline{color:var(--muted); max-width:640px}
+  .stats{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+  .stat{
+    font-size:12.5px; color:var(--accent-ink);
+    background:rgba(12,127,110,.07); border:1px solid rgba(12,127,110,.18);
+    border-radius:999px; padding:5px 12px;
+  }
+  .stat b{font-weight:700}
+
+  /* ── Bento ────────────────────────── */
+  .bento{
+    display:grid; grid-template-columns:repeat(12,1fr); gap:14px;
+    padding-bottom:8px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; gap:8px;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-2px); border-color:rgba(12,127,110,.45); box-shadow:0 10px 28px rgba(22,22,22,.07)}
+  .card:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .s7{grid-column:span 7} .s5{grid-column:span 5} .s4{grid-column:span 4}
+  .card-top{display:flex; align-items:center; gap:10px}
+  .ico{
+    width:38px; height:38px; border-radius:11px; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:19px;
+    background:rgba(12,127,110,.08); border:1px solid rgba(12,127,110,.14);
+  }
+  .card h2{font-size:16.5px; letter-spacing:.01em}
+  .card .go{
+    margin-left:auto; color:var(--muted); font-size:14px;
+    transition:transform .18s ease, color .18s ease;
+  }
+  .card:hover .go{transform:translateX(3px); color:var(--accent)}
+  .card p{font-size:13.5px; color:var(--muted)}
+  .card-foot{
+    margin-top:auto; padding-top:10px; display:flex; flex-wrap:wrap; gap:6px;
+    font-size:12px; color:var(--muted); font-family:var(--mono);
+  }
+  .tag{
+    border:1px solid var(--line); border-radius:999px; padding:2px 9px;
+    background:#fcfcfc;
+  }
+  .tag.hot{color:var(--accent-ink); border-color:rgba(12,127,110,.3); background:rgba(12,127,110,.05)}
+  /* 特色卡的角落水印 */
+  .card.feat::after{
+    content:attr(data-wm); position:absolute; right:-6px; bottom:-16px;
+    font-size:88px; opacity:.055; pointer-events:none; line-height:1;
+  }
+
+  /* ── 最近更新 ─────────────────────── */
+  .sec-title{
+    font-size:13px; letter-spacing:.14em; color:var(--muted);
+    margin:34px 0 14px; display:flex; align-items:center; gap:12px;
+  }
+  .sec-title::after{content:""; flex:1; height:1px; background:var(--line)}
+  .updates{display:flex; flex-direction:column}
+  .up{
+    display:flex; gap:18px; padding:11px 2px; border-bottom:1px dashed var(--line);
+    font-size:13.5px; align-items:baseline;
+  }
+  .up:last-child{border-bottom:none}
+  .up time{font-family:var(--mono); font-size:12px; color:var(--muted); flex:none}
+  .up a{color:var(--accent-ink); font-weight:600}
+  .up a:hover{text-decoration:underline; text-underline-offset:3px}
+
+  /* ── 页脚 ─────────────────────────── */
+  footer{
+    margin-top:46px; border-top:1px solid var(--line);
+    padding:26px 0 calc(30px + env(safe-area-inset-bottom));
+    text-align:center; color:var(--muted); font-size:12.5px;
+  }
+  footer .f-links{margin-top:6px}
+  footer a:hover{color:var(--ink)}
+
+  /* ── 响应式 ───────────────────────── */
+  @media (max-width:900px){
+    .s7,.s5{grid-column:span 6}
+    .s4{grid-column:span 6}
+  }
+  @media (max-width:640px){
+    .hero{padding:40px 0 28px}
+    .bento{gap:10px}
+    .s7,.s5,.s4{grid-column:span 12}
+    .card{padding:17px 18px}
+    .up{flex-direction:column; gap:3px; padding:12px 2px}
+    .nav-in{padding:11px 16px}
+    .wrap{padding:0 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card,.card .go{transition:none}
+    .card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="./home-a.html">Nailcui<i>.</i></a>
+    <div class="nav-r">
+      <a href="../tools/">工具</a><span class="dot-sep">·</span>
+      <a href="../games/">游戏</a><span class="dot-sep">·</span>
+      <a href="https://github.com/nailcui" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="hi">你好，我是</p>
+    <h1>Nailcui<em>.</em></h1>
+    <p class="tagline">这里是我的小站：地图与行迹、顺手做的小工具、给孩子搭的积木，还有一些手搓的轮子。全部纯静态，打开即用。</p>
+    <div class="stats">
+      <span class="stat"><b>26</b> 城已点亮</span>
+      <span class="stat"><b>6</b> 组行迹</span>
+      <span class="stat"><b>113</b> 条河流</span>
+      <span class="stat"><b>18</b> 款磁力片造型</span>
+      <span class="stat"><b>4</b> 款小游戏</span>
+      <span class="stat"><b>5</b> 台 3D 工程车</span>
+    </div>
+  </header>
+
+  <main class="bento">
+
+    <a class="card s7 feat" data-wm="🌫" href="../fog.html">
+      <div class="card-top">
+        <span class="ico">🌫</span><h2>世界迷雾</h2><span class="go">→</span>
+      </div>
+      <p>去过的城市，把地图上一片片迷雾点亮。自绘中国示意底图，市域高亮 + 星火脉冲，行迹图层画在最上层。</p>
+      <div class="card-foot">
+        <span class="tag hot">26 城已点亮</span>
+        <span class="tag">3 组行迹</span>
+        <span class="tag">拖拽 / 缩放</span>
+      </div>
+    </a>
+
+    <a class="card s5" href="../track.html">
+      <div class="card-top">
+        <span class="ico">🧭</span><h2>行迹轨迹</h2><span class="go">→</span>
+      </div>
+      <p>长线旅行路线图：G318、黄河之旅、彩云之南，按书里的一站站排的。</p>
+      <div class="card-foot">
+        <span class="tag hot">3 条长线</span>
+        <span class="tag">示意走廊</span>
+      </div>
+    </a>
+
+    <a class="card s5" href="../rivers.html">
+      <div class="card-top">
+        <span class="ico">🌊</span><h2>河流流域</h2><span class="go">→</span>
+      </div>
+      <p>中国水系图：按十大流域分色，放大还能看到密密麻麻的小支流。</p>
+      <div class="card-foot">
+        <span class="tag hot">6.3 万段支流</span>
+        <span class="tag">113 条主要河流</span>
+      </div>
+    </a>
+
+    <a class="card s7 feat" data-wm="🧰" href="../tools/">
+      <div class="card-top">
+        <span class="ico">🧰</span><h2>在线工具</h2><span class="go">→</span>
+      </div>
+      <p>JSON 格式化、文本对比、正则测试器、白板速记。全部本地计算，数据不出浏览器。</p>
+      <div class="card-foot">
+        <span class="tag">JSON</span>
+        <span class="tag">Diff</span>
+        <span class="tag">正则</span>
+        <span class="tag">白板</span>
+      </div>
+    </a>
+
+    <a class="card s7 feat" data-wm="🧩" href="../tiles/">
+      <div class="card-top">
+        <span class="ico">🧩</span><h2>磁力片搭建</h2><span class="go">→</span>
+      </div>
+      <p>亲子 3D 搭建教学：一步一片、自动吸附，从阳光小房子到呜呜小火车，跟着拼就能成。</p>
+      <div class="card-foot">
+        <span class="tag hot">18 款造型</span>
+        <span class="tag">分步教学</span>
+        <span class="tag">材料清单</span>
+      </div>
+    </a>
+
+    <a class="card s5" href="../blocks/">
+      <div class="card-top">
+        <span class="ico">🪵</span><h2>积木创意搭建</h2><span class="go">→</span>
+      </div>
+      <p>阿基米德积木作品库：高塔、小桥、穹顶，看结构找灵感。</p>
+      <div class="card-foot">
+        <span class="tag hot">5 件作品</span>
+        <span class="tag">关键阶段</span>
+      </div>
+    </a>
+
+    <a class="card s4" href="../games/">
+      <div class="card-top">
+        <span class="ico">🎮</span><h2>小游戏</h2><span class="go">→</span>
+      </div>
+      <p>2048、贪吃蛇、记忆翻牌，还有一款自己写物理的造桥游戏。</p>
+      <div class="card-foot"><span class="tag hot">4 款</span><span class="tag">触屏可玩</span></div>
+    </a>
+
+    <a class="card s4" href="../models/">
+      <div class="card-top">
+        <span class="ico">🏗</span><h2>3D 模型</h2><span class="go">→</span>
+      </div>
+      <p>手写 WebGL 引擎，挖掘机、装载机、推土机，开着到处逛。</p>
+      <div class="card-foot"><span class="tag hot">5 台工程车</span><span class="tag">可驾驶</span></div>
+    </a>
+
+    <a class="card s4" href="https://github.com/nailcui" target="_blank" rel="noopener">
+      <div class="card-top">
+        <span class="ico">🐙</span><h2>GitHub</h2><span class="go">↗</span>
+      </div>
+      <p>这个站的源码也在这里，欢迎来逛。</p>
+      <div class="card-foot"><span class="tag">nailcui</span></div>
+    </a>
+
+  </main>
+
+  <h3 class="sec-title">最近更新</h3>
+  <div class="updates">
+    <div class="up"><time>2026-11-08</time><span>「穹顶小筑」上架积木作品库 —— 规整自一张实物照片</span></div>
+    <div class="up"><time>2026-11-07</time><span>磁力片新增 9 台工程车，<a href="../tiles/">造型库</a>扩至 18 款</span></div>
+    <div class="up"><time>2026-11-04</time><span><a href="../rivers.html">河流流域</a>接入 HydroRIVERS，新增 6.3 万段小支流</span></div>
+    <div class="up"><time>2026-11-03</time><span>造桥小游戏上线：XPBD 物理 + 拉/压应力可视化</span></div>
+    <div class="up"><time>2026-11-03</time><span>「彩云之南」轨迹上线 —— 按比尔·波特书里的 27 站排的</span></div>
+  </div>
+
+  <footer>
+    <div>纯静态 · 运行时零外部请求 · 数据只存在你自己的浏览器里</div>
+    <div class="f-links">© 2026 Nailcui · <a href="https://github.com/nailcui" target="_blank" rel="noopener">GitHub</a></div>
+  </footer>
+
+</div>
+
+</body>
+</html>
