@@ -2,685 +2,598 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="nailcui 的个人主页">
-<meta name="theme-color" content="#fafafa">
-<title>Nailcui · 个人主页</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F7F4EE">
+<meta name="description" content="nailcui 的个人站点：技术实践、历史探索与 AI 实验，收藏作品、随笔与长期的探索记录。">
+<title>nailcui · 个人造物所</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="%23944C2B"/><text x="16" y="22" font-size="15" fill="%23F7F4EE" text-anchor="middle" font-family="serif">造</text></svg>'>
+<!--
+  首页 · 编辑式排版（东方人文 × 极简）
+  内容与样式同页维护：作品、随笔、关于均以语义化 HTML 直接书写，
+  修改文案时搜索对应注释区块即可；不引入构建工具与外部资源。
+-->
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: #050810;
-    color: #fff;
-    overflow: hidden;
+  :root{
+    --bg:#F7F4EE;
+    --card:#F0EBE3;
+    --ink:#29241F;
+    --ink-2:#736B61;
+    --ink-3:#989083;
+    --accent:#944C2B;
+    --hairline:#D8D0C4;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSongti-SC","SimSun",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
   }
-  a { color: inherit; }
-  button { font: inherit; }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.9 var(--sans);
+    -webkit-font-smoothing:antialiased;
+    min-height:100dvh;
+  }
+  /* 极细纸张纹理（低对比，不影响阅读） */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.045"/></svg>');
+  }
+  a{color:inherit; text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+  ::selection{background:rgba(148,76,43,.16)}
 
-  /* ================= 主题容器 ================= */
-  .theme { position: fixed; inset: 0; display: none; }
-  .theme.active { display: flex; }
-  .wrap { margin: auto; padding: 24px; position: relative; z-index: 2; }
+  .shell{position:relative; z-index:1}
+  .wrap{max-width:1320px; margin:0 auto;
+    padding-left:max(32px,env(safe-area-inset-left,0px));
+    padding-right:max(32px,env(safe-area-inset-right,0px));
+  }
+  @media (max-width:720px){ .wrap{padding-left:20px; padding-right:20px} }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: none; }
+  /* ── 顶部导航 ─────────────────────── */
+  .site-nav{border-bottom:1px solid var(--hairline);
+    padding-top:calc(18px + env(safe-area-inset-top,0px));
   }
-  .fade-up { opacity: 0; animation: fadeUp .8s cubic-bezier(.2,.7,.3,1) both; }
-  .d1 { animation-delay: .12s; }
-  .d2 { animation-delay: .24s; }
-  .d3 { animation-delay: .36s; }
-  .d4 { animation-delay: .5s; }
-
-  /* ================= 1. 简约 minimal ================= */
-  .t-minimal { background: #fafafa; color: #141414; }
-  .m-wrap { text-align: center; }
-  .m-hi { font-size: 15px; letter-spacing: .35em; color: #999; }
-  .m-name {
-    font-size: clamp(52px, 10vw, 104px);
-    font-weight: 200;
-    letter-spacing: .04em;
-    margin: 12px 0 22px;
+  .site-nav .wrap{display:flex; align-items:baseline; justify-content:space-between; padding-top:10px; padding-bottom:16px}
+  .brand{font-family:var(--serif); font-size:18px; font-weight:600; letter-spacing:.04em; display:flex; align-items:center; gap:10px}
+  .brand .seal-dot{width:8px; height:8px; background:var(--accent); flex:none; display:inline-block}
+  .site-nav nav{display:flex; gap:30px}
+  .site-nav nav a{
+    font-family:var(--serif); font-size:15px; color:var(--ink-2); letter-spacing:.1em;
+    padding:2px 1px; border-bottom:1px solid transparent;
+    transition:color .18s, border-color .18s;
   }
-  .m-line { width: 56px; height: 1px; background: #d8d8d8; margin: 0 auto 22px; }
-  .m-sub { font-size: 15px; color: #666; margin-bottom: 38px; letter-spacing: .12em; }
-  .m-links { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
-  .m-link {
-    display: inline-block;
-    font-size: 14px;
-    letter-spacing: .14em;
-    color: #141414;
-    text-decoration: none;
-    padding: 10px 2px;
-    position: relative;
-  }
-  .m-link::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; bottom: 4px;
-    height: 1px;
-    background: #141414;
-    transform: scaleX(.35);
-    transform-origin: left;
-    transition: transform .35s;
-  }
-  .m-link:hover::after { transform: scaleX(1); }
-
-  /* ================= 2. 终端 term ================= */
-  .t-term {
-    background: #0d1117;
-    color: #c9d1d9;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
-      "Liberation Mono", monospace;
-  }
-  .term {
-    width: min(640px, 92vw);
-    background: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 12px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
-    overflow: hidden;
-  }
-  .term-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
-    background: #1c2129;
-    border-bottom: 1px solid #30363d;
-  }
-  .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .dot.r { background: #ff5f56; }
-  .dot.y { background: #ffbd2e; }
-  .dot.g { background: #27c93f; }
-  .term-title { margin-left: 8px; font-size: 12px; color: #8b949e; }
-  .term-body { padding: 20px 22px; font-size: 14px; line-height: 2; min-height: 250px; }
-  .tl { white-space: pre-wrap; word-break: break-all; }
-  .tl .p { color: #3fb950; font-weight: 600; }
-  .tl.dim { color: #8b949e; }
-  .tl a {
-    color: #58a6ff;
-    text-decoration: none;
-    border-bottom: 1px dotted rgba(88, 166, 255, .5);
-  }
-  .cursor {
-    display: inline-block;
-    width: 8px;
-    height: 1.05em;
-    background: #c9d1d9;
-    vertical-align: -2px;
-    margin-left: 2px;
-    animation: blink 1s steps(1) infinite;
-  }
-  @keyframes blink { 50% { opacity: 0; } }
-
-  /* ================= 3. 极光 aurora ================= */
-  .t-aurora { background: #0a0e1a; color: #eef1ff; }
-  .blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: .5;
-    z-index: 1;
-  }
-  .b1 { width: 52vmax; height: 52vmax; background: #5346ff; top: -16vmax; left: -12vmax; animation: drift1 16s ease-in-out infinite alternate; }
-  .b2 { width: 44vmax; height: 44vmax; background: #00b89f; bottom: -16vmax; right: -10vmax; animation: drift2 20s ease-in-out infinite alternate; }
-  .b3 { width: 30vmax; height: 30vmax; background: #ff4f9a; top: 36%; left: 56%; animation: drift3 24s ease-in-out infinite alternate; }
-  @keyframes drift1 { to { transform: translate(7vmax, 5vmax) scale(1.12); } }
-  @keyframes drift2 { to { transform: translate(-6vmax, -4vmax) scale(1.18); } }
-  @keyframes drift3 { to { transform: translate(-5vmax, 6vmax) scale(.9); } }
-  .card-a {
-    width: min(540px, 88vw);
-    text-align: center;
-    padding: clamp(36px, 7vw, 60px) clamp(24px, 5vw, 48px);
-    border-radius: 26px;
-    background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .16);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, .4);
-  }
-  .a-kicker { font-size: 12px; letter-spacing: .4em; color: rgba(238, 241, 255, .55); margin-bottom: 18px; }
-  .a-name {
-    font-size: clamp(46px, 9vw, 76px);
-    font-weight: 700;
-    letter-spacing: .02em;
-    margin-bottom: 14px;
-    background: linear-gradient(92deg, #9fb0ff 0%, #7df0d4 55%, #ffa3c9 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .a-sub { font-size: 15px; color: rgba(238, 241, 255, .75); margin-bottom: 32px; letter-spacing: .06em; }
-  .a-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .a-btn {
-    display: inline-block;
-    padding: 12px 32px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, .35);
-    color: #eef1ff;
-    text-decoration: none;
-    font-size: 14px;
-    letter-spacing: .12em;
-    transition: .3s;
-  }
-  .a-btn-ghost { border-color: rgba(255, 255, 255, .18); color: rgba(238, 241, 255, .75); }
-  .a-btn:hover { background: rgba(255, 255, 255, .92); color: #1b2240; border-color: transparent; }
-
-  /* ================= 4. 杂志 mag ================= */
-  .t-mag {
-    background: #f6f1e7;
-    color: #2b261d;
-    font-family: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
-  }
-  .mag-wrap { max-width: 760px; text-align: center; }
-  .mag-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    letter-spacing: .35em;
-    color: #8a7f6a;
-    border-top: 1px solid #c9bfa8;
-    border-bottom: 1px solid #c9bfa8;
-    padding: 10px 4px;
-    margin-bottom: clamp(30px, 7vh, 64px);
-  }
-  .mag-name {
-    font-size: clamp(58px, 12vw, 124px);
-    font-weight: 400;
-    line-height: 1.05;
-    margin-bottom: 26px;
-  }
-  .mag-rule { display: flex; align-items: center; gap: 12px; margin: 0 auto 26px; max-width: 420px; }
-  .mag-rule::before, .mag-rule::after { content: ""; flex: 1; height: 1px; background: #c9bfa8; }
-  .mag-rule i { width: 7px; height: 7px; background: #b0532f; transform: rotate(45deg); }
-  .mag-sub { font-size: 16px; line-height: 2; color: #5c5443; max-width: 46ch; margin: 0 auto 40px; }
-  .mag-links { display: flex; gap: 16px; justify-content: center; align-items: baseline; flex-wrap: wrap; }
-  .mag-sep { color: #8a7f6a; }
-  .mag-link {
-    display: inline-block;
-    font-size: 13px;
-    letter-spacing: .28em;
-    color: #b0532f;
-    text-decoration: none;
-    border-bottom: 1px solid #b0532f;
-    padding-bottom: 4px;
-    transition: .3s;
-  }
-  .mag-link:hover { color: #2b261d; border-color: #2b261d; }
-  .mag-foot { margin-top: clamp(28px, 6vh, 56px); font-size: 12px; letter-spacing: .4em; color: #8a7f6a; }
-  .mag-v {
-    position: absolute;
-    left: clamp(16px, 4vw, 48px);
-    top: 50%;
-    transform: translateY(-50%);
-    writing-mode: vertical-rl;
-    font-size: 14px;
-    letter-spacing: .6em;
-    color: #a89b7f;
-    z-index: 1;
+  .site-nav nav a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+  @media (max-width:720px){
+    .site-nav .wrap{padding-top:6px; padding-bottom:13px}
+    .brand{font-size:17px}
+    .site-nav nav{gap:22px}
+    .site-nav nav a{font-size:14px}
   }
 
-  /* ================= 5. 星空 stars ================= */
-  .t-stars {
-    background: radial-gradient(1100px 700px at 72% 18%, #131f3d 0%, rgba(0,0,0,0) 60%), #050810;
-    color: #fff;
+  /* ── 首屏 ─────────────────────────── */
+  .hero{padding:64px 0 72px}
+  .hero .wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,46%); gap:56px; align-items:center}
+  .kicker{
+    font-family:var(--serif); color:var(--accent);
+    font-size:13px; font-weight:600; letter-spacing:.42em; margin:0 0 26px;
   }
-  .stars-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-  .stars-wrap { text-align: center; }
-  .s-kicker { font-size: 13px; letter-spacing: .5em; color: rgba(255, 255, 255, .55); margin-bottom: 16px; }
-  .s-name {
-    font-size: clamp(48px, 10vw, 96px);
-    font-weight: 600;
-    letter-spacing: .06em;
-    margin-bottom: 16px;
-    text-shadow: 0 0 24px rgba(140, 170, 255, .55), 0 0 80px rgba(140, 170, 255, .3);
+  h1{
+    font-family:var(--serif); font-weight:600;
+    font-size:clamp(28px,3.6vw,44px); line-height:1.5; letter-spacing:.03em;
+    margin:0 0 24px;
   }
-  .s-sub { font-size: 15px; color: rgba(255, 255, 255, .7); margin-bottom: 38px; letter-spacing: .1em; }
-  .s-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .s-btn {
-    display: inline-block;
-    padding: 11px 32px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, .4);
-    color: #fff;
-    text-decoration: none;
-    font-size: 14px;
-    letter-spacing: .16em;
-    transition: .3s;
+  .lede{color:var(--ink-2); font-size:15px; max-width:520px; margin:0}
+  .lede + .lede{margin-top:.6em}
+  .dirs{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:22px;
+    margin-top:44px; max-width:560px;
   }
-  .s-btn-ghost { border-color: rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .75); }
-  .s-btn:hover { background: #fff; color: #0b1226; }
+  .dir{border-top:1px solid var(--hairline); padding-top:12px}
+  .dir i{font-style:normal; font-family:var(--serif); font-size:12px; color:var(--accent); letter-spacing:.2em; display:block}
+  .dir b{font-family:var(--serif); font-weight:600; font-size:15.5px; letter-spacing:.12em; margin-top:3px; display:block}
+  .hero-art{margin:0; min-width:0}
+  .hero-art svg{display:block; width:100%; height:auto}
+  @media (max-width:960px){
+    .hero{padding:44px 0 56px}
+    .hero .wrap{grid-template-columns:1fr; gap:36px}
+    .hero-art{max-width:520px; margin:0 auto; width:100%}
+  }
+  @media (max-width:720px){
+    .hero{padding:36px 0 48px}
+    .dirs{gap:14px; margin-top:36px}
+  }
 
-  /* ================= 样式切换条 ================= */
-  .switcher {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    display: none;
-    gap: 4px;
-    padding: 6px;
-    border-radius: 999px;
-    background: rgba(18, 18, 24, .72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, .14);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
-    z-index: 200;
+  /* ── 区块头：标题 + 横线 + 右侧动作 ── */
+  section{padding:58px 0}
+  .sec-head{display:flex; align-items:baseline; gap:22px; margin:0 0 34px}
+  .sec-head h2{
+    font-family:var(--serif); font-weight:600; font-size:21px; letter-spacing:.14em;
+    margin:0; white-space:nowrap;
   }
-  .switcher button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: rgba(255, 255, 255, .65);
-    font-size: 13px;
-    padding: 8px 15px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: .25s;
-    white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
+  .sec-head .rule{flex:1; border-top:1px solid var(--hairline); position:relative; top:-4px}
+  .sec-head a, .sec-head span.more{
+    font-size:13.5px; color:var(--ink-2); letter-spacing:.08em; white-space:nowrap;
+    border-bottom:1px solid transparent; transition:color .18s, border-color .18s;
   }
-  .switcher button.on { background: rgba(255, 255, 255, .92); color: #111; font-weight: 600; }
-  .switcher button:not(.on):hover { color: #fff; }
+  .sec-head a:hover{color:var(--accent); border-bottom-color:var(--accent)}
 
-  .hint {
-    position: fixed;
-    top: calc(16px + env(safe-area-inset-top));
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 9px 18px;
-    border-radius: 999px;
-    background: rgba(18, 18, 24, .78);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, .14);
-    color: rgba(255, 255, 255, .9);
-    font-size: 13px;
-    letter-spacing: .08em;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .5s;
-    z-index: 199;
-    white-space: nowrap;
+  /* ── 作品精选 ─────────────────────── */
+  .works{display:grid; grid-template-columns:repeat(3,1fr); gap:44px 40px}
+  .work{display:grid; grid-template-columns:150px minmax(0,1fr); gap:20px; align-items:start}
+  .work-media{
+    background:var(--card); border-radius:2px; overflow:hidden;
+    aspect-ratio:3/2.1; display:flex; align-items:center; justify-content:center;
   }
-  .hint.show { opacity: 1; }
+  .work-media svg{display:block; width:88%; height:88%}
+  .work-cat{
+    font-family:var(--serif); font-size:12px; color:var(--accent);
+    letter-spacing:.28em; display:block;
+  }
+  .work h3{font-family:var(--serif); font-size:18px; font-weight:600; letter-spacing:.06em; margin:7px 0 9px; line-height:1.4}
+  .work h3 a{border-bottom:1px solid transparent; transition:color .18s, border-color .18s}
+  .work h3 a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+  .work p{font-size:13.5px; color:var(--ink-2); line-height:1.85; margin:0 0 12px}
+  .work .enter{
+    font-size:13px; color:var(--ink-2); letter-spacing:.14em;
+    border-bottom:1px solid var(--hairline); padding-bottom:2px;
+    transition:color .18s, border-color .18s;
+  }
+  .work .enter:hover{color:var(--accent); border-bottom-color:var(--accent)}
+  @media (max-width:1120px){ .works{grid-template-columns:1fr 1fr; gap:40px 34px} }
+  @media (max-width:720px){
+    .works{grid-template-columns:1fr; gap:30px}
+    .work{grid-template-columns:118px minmax(0,1fr); gap:16px}
+    .work h3{font-size:16.5px}
+  }
 
-  @media (max-width: 480px) {
-    .switcher { gap: 0; padding: 5px; }
-    .switcher button { padding: 7px 11px; font-size: 12px; }
-    .term-body { font-size: 12.5px; padding: 16px; min-height: 228px; }
-    .term-title { display: none; }
-    .mag-sub { font-size: 15px; }
+  /* 更多作品：目录式列表 */
+  .more-list{margin-top:52px; border-top:1px solid var(--hairline)}
+  .more-list a{
+    display:grid; grid-template-columns:120px 96px minmax(0,1fr) auto; gap:18px; align-items:baseline;
+    padding:15px 2px; border-bottom:1px solid var(--hairline);
+    transition:background .15s;
   }
-  @media (max-width: 760px) {
-    .mag-v { display: none; }
+  .more-list a:hover{background:rgba(240,235,227,.6)}
+  .more-list .m-name{font-family:var(--serif); font-weight:600; font-size:16px; letter-spacing:.05em;
+    transition:color .15s}
+  .more-list a:hover .m-name{color:var(--accent)}
+  .more-list .m-cat{font-size:12px; color:var(--accent); letter-spacing:.2em}
+  .more-list .m-desc{font-size:13.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .more-list .m-arr{color:var(--ink-3); font-size:14px}
+  @media (max-width:720px){
+    .more-list a{grid-template-columns:96px minmax(0,1fr) auto; gap:12px}
+    .more-list .m-cat{display:none}
+    .more-list .m-desc{white-space:normal; display:none}
+    .more-list a{grid-template-columns:110px minmax(0,1fr) auto}
+    .more-list .m-name{font-size:15px}
   }
-  @media (prefers-reduced-motion: reduce) {
-    .fade-up { animation: none; opacity: 1; }
-    .blob, .cursor { animation: none; }
+
+  /* ── 近期随笔 ─────────────────────── */
+  .essays .wrap{display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:64px; align-items:center}
+  .essays ol{list-style:none; margin:0; padding:0}
+  .essays li{border-bottom:1px solid var(--hairline); padding:17px 2px; display:flex; gap:26px; align-items:baseline}
+  .essays li:first-child{border-top:1px solid var(--hairline)}
+  .essays time{font-family:var(--serif); font-size:13px; color:var(--ink-3); letter-spacing:.06em; flex:none}
+  .essays .e-title{font-family:var(--serif); font-size:16.5px; font-weight:600; letter-spacing:.04em; line-height:1.6;
+    transition:color .15s}
+  .essays li:hover .e-title{color:var(--accent)}
+  .essays .e-note{display:block; font-family:var(--sans); font-weight:400; font-size:12.5px; color:var(--ink-3); letter-spacing:.02em; margin-top:3px}
+  .essays-art{margin:0; min-width:0}
+  .essays-art svg{display:block; width:100%; height:auto}
+  @media (max-width:960px){
+    .essays .wrap{grid-template-columns:1fr; gap:36px}
+    .essays-art{max-width:440px; width:100%; margin:0 auto; order:2}
+    .essays li{padding:15px 2px; gap:16px}
+  }
+
+  /* ── 关于 ─────────────────────────── */
+  .about{padding-bottom:30px}
+  .about .inner{max-width:680px}
+  .about p{color:var(--ink-2); font-size:14.5px; margin:0 0 1em}
+  .about .fine{color:var(--ink-3); font-size:12.5px}
+
+  /* ── 页脚 ─────────────────────────── */
+  footer{border-top:1px solid var(--hairline); margin-top:26px;
+    padding:22px 0 calc(30px + env(safe-area-inset-bottom,0px));
+  }
+  footer .wrap{display:flex; flex-wrap:wrap; gap:10px 24px; align-items:baseline; justify-content:space-between}
+  footer p{margin:0; font-size:12.5px; color:var(--ink-3); letter-spacing:.05em}
+  footer .links{display:flex; gap:20px}
+  footer .links a{
+    font-size:12.5px; color:var(--ink-2); letter-spacing:.1em;
+    border-bottom:1px solid var(--hairline); padding-bottom:1px;
+    transition:color .18s, border-color .18s;
+  }
+  footer .links a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+
+  /* 手绘插画内的文字 */
+  svg text{font-family:var(--serif)}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important; animation:none!important}
+    html{scroll-behavior:auto}
   }
 </style>
 </head>
 <body>
+<div class="shell">
 
-  <!-- 1. 简约 -->
-  <section class="theme t-minimal active" id="t-minimal">
-    <div class="wrap m-wrap">
-      <p class="m-hi fade-up">你好，我是</p>
-      <h1 class="m-name fade-up d1">Nailcui</h1>
-      <div class="m-line fade-up d2"></div>
-      <p class="m-sub fade-up d3">欢迎来到我的个人主页。</p>
-      <div class="m-links fade-up d4">
-        <a class="m-link" href="./fog.html">世界迷雾 →</a>
-        <a class="m-link" href="./track.html">行迹轨迹 →</a>
-        <a class="m-link" href="./rivers.html">河流流域 →</a>
-        <a class="m-link" href="./tools/">在线工具 →</a>
-        <a class="m-link" href="./games/">小游戏 →</a>
-        <a class="m-link" href="./models/">3D 模型 →</a>
-        <a class="m-link" href="./tiles/">磁力片搭建 →</a>
-        <a class="m-link" href="./blocks/">积木创意搭建 →</a>
-        <a class="m-link" href="https://github.com/nailcui" target="_blank" rel="noopener">GitHub →</a>
-      </div>
-    </div>
-  </section>
+<header class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="./index.html"><span class="seal-dot" aria-hidden="true"></span>nailcui</a>
+    <nav aria-label="主导航">
+      <a href="#works">作品</a>
+      <a href="#essays">随笔</a>
+      <a href="#about">关于</a>
+    </nav>
+  </div>
+</header>
 
-  <!-- 2. 终端 -->
-  <section class="theme t-term" id="t-term">
+<main>
+
+  <!-- ── 首屏 ────────────────────────── -->
+  <section class="hero">
     <div class="wrap">
-      <div class="term">
-        <div class="term-bar">
-          <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
-          <span class="term-title">nailcui@home — zsh</span>
-        </div>
-        <div class="term-body" id="termBody"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. 极光 -->
-  <section class="theme t-aurora" id="t-aurora">
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="blob b3"></div>
-    <div class="wrap">
-      <div class="card-a fade-up">
-        <p class="a-kicker">WELCOME · 欢迎光临</p>
-        <h1 class="a-name">Nailcui</h1>
-        <p class="a-sub">你好，欢迎来到我的个人主页。</p>
-        <div class="a-btns fade-up d2">
-          <a class="a-btn" href="./fog.html">🌫 世界迷雾</a>
-          <a class="a-btn a-btn-ghost" href="./track.html">🧭 行迹轨迹</a>
-          <a class="a-btn a-btn-ghost" href="./rivers.html">🌊 河流流域</a>
-          <a class="a-btn a-btn-ghost" href="./tools/">🧰 在线工具</a>
-          <a class="a-btn a-btn-ghost" href="./games/">🎮 小游戏</a>
-          <a class="a-btn a-btn-ghost" href="./models/">🏗 3D 模型</a>
-          <a class="a-btn a-btn-ghost" href="./tiles/">🧩 磁力片搭建</a>
-          <a class="a-btn a-btn-ghost" href="./blocks/">🪵 积木创意搭建</a>
-          <a class="a-btn a-btn-ghost" href="https://github.com/nailcui" target="_blank" rel="noopener">GitHub</a>
+      <div>
+        <p class="kicker">个 人 造 物 所</p>
+        <h1>对世界保持好奇，<br>把想法变成现实。</h1>
+        <p class="lede">一名后端开发者，日常在写代码、搭系统、解决问题。</p>
+        <p class="lede">同时，也喜欢用技术和好奇心去探索更大的世界：历史、文化、有趣的实验，以及那些还不确定但值得尝试的想法。</p>
+        <div class="dirs">
+          <div class="dir"><i>壹</i><b>技术实践</b></div>
+          <div class="dir"><i>贰</i><b>历史探索</b></div>
+          <div class="dir"><i>叁</i><b>AI 实验</b></div>
         </div>
       </div>
+
+      <!-- 古建测绘手稿：五层楼阁式塔（程序化线稿，融合辅助线、山水与朱印） -->
+      <figure class="hero-art" role="img" aria-label="中国古代楼阁式塔的手绘测绘线稿，配以比例辅助线、远山与朱红印章">
+        <svg viewBox="0 0 640 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="pencil" x="-6%" y="-6%" width="112%" height="112%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.016 0.02" numOctaves="2" seed="7" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/>
+            </filter>
+            <!-- 单元屋檐：檐口曲线 + 瓦垄虚线 + 翘角 -->
+            <g id="eave" stroke="#4d4438">
+              <path d="M -130 30 C -85 45 -45 24 0 5 C 45 24 85 45 130 30" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
+              <path d="M -104 39 C -68 48 -36 30 0 13 C 36 30 68 48 104 39" stroke-width=".9" stroke-dasharray="2 5" opacity=".5" vector-effect="non-scaling-stroke"/>
+              <path d="M -118 44 C -80 55 -44 34 0 16 C 44 34 80 55 118 44" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+              <path d="M -130 30 C -136 26 -139 20 -138 14" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+              <path d="M 130 30 C 136 26 139 20 138 14" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+              <path d="M -16 6 L 16 6" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
+            </g>
+          </defs>
+
+          <!-- 远山 / 地面 / 植物点景（淡淡的） -->
+          <g stroke="#6b6156" opacity=".9">
+            <path d="M 8 560 C 90 505 170 540 252 512" stroke-width="1.1" opacity=".2"/>
+            <path d="M 378 548 C 460 505 540 535 632 508" stroke-width="1.1" opacity=".17"/>
+            <path d="M 36 650 C 200 641 440 641 604 650" stroke-width="1.2" opacity=".28"/>
+            <path d="M 88 662 C 240 656 400 656 552 662" stroke-width="1" opacity=".18"/>
+            <path d="M 186 640 C 184 622 189 608 184 594" stroke-width="1.3" opacity=".5"/>
+            <path d="M 185 614 C 177 610 170 608 165 604" stroke-width="1.1" opacity=".45"/>
+            <path d="M 157 593 C 158 580 170 573 181 576 C 191 571 203 577 206 587 C 196 592 168 596 157 593 Z" stroke-width="1.1" opacity=".45"/>
+            <path d="M 150 612 C 152 598 166 591 180 594 C 193 589 208 596 211 606 C 198 612 164 616 150 612 Z" stroke-width="1.1" opacity=".45"/>
+            <path d="M 118 84 q 8 -7 16 0 M 136 96 q 8 -7 16 0" stroke-width="1.2" opacity=".4"/>
+          </g>
+
+          <!-- 测绘辅助线（细虚线 + 标尺） -->
+          <g stroke="#8b7e6d" font-family="'Noto Serif SC','Songti SC','SimSun',serif">
+            <path d="M 320 30 L 320 668" stroke-width=".8" stroke-dasharray="3 7" opacity=".26"/>
+            <circle cx="320" cy="150" r="95" stroke-width=".8" stroke-dasharray="4 7" opacity=".16"/>
+            <g stroke-width=".7" opacity=".2">
+              <path d="M 60 94 L 566 94" stroke-dasharray="5 6"/>
+              <path d="M 60 176 L 566 176" stroke-dasharray="5 6"/>
+              <path d="M 60 290 L 566 290" stroke-dasharray="5 6"/>
+              <path d="M 60 404 L 566 404" stroke-dasharray="5 6"/>
+              <path d="M 60 522 L 566 522" stroke-dasharray="5 6"/>
+            </g>
+            <g fill="#8b7e6d" opacity=".7" font-size="12" text-anchor="end">
+              <text x="52" y="98">五</text><text x="52" y="180">四</text><text x="52" y="294">三</text>
+              <text x="52" y="408">二</text><text x="52" y="526">一</text>
+            </g>
+            <g stroke-width=".9" opacity=".45">
+              <path d="M 576 30 L 576 640"/>
+              <path d="M 572 38 L 576 30 L 580 38"/>
+              <path d="M 572 632 L 576 640 L 580 632"/>
+            </g>
+            <text x="594" y="335" font-size="11" fill="#8b7e6d" opacity=".7" writing-mode="vertical-rl" letter-spacing="4">通高</text>
+          </g>
+
+          <!-- 塔身（手绘抖动滤镜） -->
+          <g filter="url(#pencil)" stroke="#4d4438">
+            <!-- 塔刹：宝珠 + 相轮 + 链 -->
+            <g>
+              <path d="M 320 92 L 320 32" stroke-width="1.6"/>
+              <path d="M 320 22 C 316.5 18 316.5 13 320 9 C 323.5 13 323.5 18 320 22" stroke-width="1.2"/>
+              <circle cx="320" cy="28" r="3.5" stroke-width="1.2"/>
+              <ellipse cx="320" cy="78" rx="14" ry="3"/>
+              <ellipse cx="320" cy="66" rx="11" ry="2.8"/>
+              <ellipse cx="320" cy="54" rx="8" ry="2.5"/>
+              <path d="M 306 78 C 297 84 295 90 298 96 M 334 78 C 343 84 345 90 342 96" stroke-width=".9" opacity=".6"/>
+            </g>
+            <!-- 五重檐（由上至下渐宽） -->
+            <use href="#eave" transform="translate(320 94) scale(.68)"/>
+            <use href="#eave" transform="translate(320 176) scale(.8)"/>
+            <use href="#eave" transform="translate(320 290) scale(.92)"/>
+            <use href="#eave" transform="translate(320 404) scale(1.04)"/>
+            <use href="#eave" transform="translate(320 522) scale(1.16)"/>
+            <!-- 五层塔身：轮廓、门、窗、平座 -->
+            <g stroke-width="1.4">
+              <path d="M 276 106 L 364 106 L 364 182 L 276 182 Z"/>
+              <path d="M 282 111 L 358 111" stroke-width=".9" opacity=".5"/>
+              <path d="M 281 117 L 359 117" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
+              <path d="M 310 182 L 310 162 C 310 156 330 156 330 156 L 330 182"/>
+              <path d="M 288 130 L 298 130 L 298 144 L 288 144 Z M 293 130 L 293 144 M 288 137 L 298 137" stroke-width="1.1"/>
+              <path d="M 342 130 L 352 130 L 352 144 L 342 144 Z M 347 130 L 347 144 M 342 137 L 352 137" stroke-width="1.1"/>
+              <path d="M 269 190 L 371 190 L 371 296 L 269 296 Z"/>
+              <path d="M 275 195 L 365 195" stroke-width=".9" opacity=".5"/>
+              <path d="M 274 200 L 366 200" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
+              <path d="M 310 296 L 310 274 C 310 268 330 268 330 268 L 330 296"/>
+              <path d="M 281 240 L 291 240 L 291 254 L 281 254 Z M 286 240 L 286 254 M 281 247 L 291 247" stroke-width="1.1"/>
+              <path d="M 349 240 L 359 240 L 359 254 L 349 254 Z M 354 240 L 354 254 M 349 247 L 359 247" stroke-width="1.1"/>
+              <path d="M 262 306 L 378 306 L 378 410 L 262 410 Z"/>
+              <path d="M 268 311 L 372 311" stroke-width=".9" opacity=".5"/>
+              <path d="M 267 316 L 373 316" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
+              <path d="M 309 410 L 309 388 C 309 382 331 382 331 382 L 331 410"/>
+              <path d="M 274 356 L 284 356 L 284 370 L 274 370 Z M 279 356 L 279 370 M 274 363 L 284 363" stroke-width="1.1"/>
+              <path d="M 356 356 L 366 356 L 366 370 L 356 370 Z M 361 356 L 361 370 M 356 363 L 366 363" stroke-width="1.1"/>
+              <path d="M 255 422 L 385 422 L 385 528 L 255 528 Z"/>
+              <path d="M 261 427 L 379 427" stroke-width=".9" opacity=".5"/>
+              <path d="M 260 432 L 380 432" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
+              <path d="M 308 528 L 308 506 C 308 500 332 500 332 500 L 332 528"/>
+              <path d="M 267 476 L 277 476 L 277 490 L 267 490 Z M 272 476 L 272 490 M 267 483 L 277 483" stroke-width="1.1"/>
+              <path d="M 363 476 L 373 476 L 373 490 L 363 490 Z M 368 476 L 368 490 M 363 483 L 373 483" stroke-width="1.1"/>
+              <!-- 平座栏杆（首层檐上） -->
+              <g stroke-width="1.1">
+                <path d="M 250 530 L 390 530"/>
+                <path d="M 250 530 L 250 539 M 275 530 L 275 539 M 300 530 L 300 539 M 320 530 L 320 539 M 340 530 L 340 539 M 365 530 L 365 539 M 390 530 L 390 539"/>
+                <path d="M 250 539 L 390 539"/>
+              </g>
+              <path d="M 246 541 L 394 541 L 394 640 L 246 640 Z"/>
+              <path d="M 252 546 L 388 546" stroke-width=".9" opacity=".5"/>
+              <path d="M 251 551 L 389 551" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
+              <path d="M 304 640 L 304 600 C 304 593 336 593 336 593 L 336 640"/>
+              <path d="M 320 593 L 320 640" stroke-width="1.1"/>
+              <path d="M 266 566 L 276 566 L 276 584 L 266 584 Z M 271 566 L 271 584 M 266 575 L 276 575" stroke-width="1.1"/>
+              <path d="M 364 566 L 374 566 L 374 584 L 364 584 Z M 369 566 L 369 584 M 364 575 L 374 575" stroke-width="1.1"/>
+              <!-- 台基（两级） -->
+              <g stroke-width="1.3">
+                <path d="M 218 640 L 422 640 L 422 652 L 218 652 Z"/>
+                <path d="M 190 652 L 450 652 L 450 664 L 190 664 Z"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 手稿批注（清晰层） -->
+          <g font-size="11" fill="#736B61" opacity=".85">
+            <text x="396" y="58">塔刹 · 相轮</text>
+            <path d="M 392 62 L 344 70" stroke="#736B61" stroke-width=".8"/>
+            <circle cx="344" cy="70" r="1.5" fill="#736B61"/>
+            <text x="408" y="524">平座</text>
+            <path d="M 404 528 L 392 533" stroke="#736B61" stroke-width=".8"/>
+            <circle cx="392" cy="533" r="1.5" fill="#736B61"/>
+            <text x="138" y="690">台基</text>
+            <path d="M 156 686 L 214 658" stroke="#736B61" stroke-width=".8"/>
+            <circle cx="214" cy="658" r="1.5" fill="#736B61"/>
+          </g>
+
+          <!-- 朱红印章 -->
+          <g transform="rotate(-2 556 684)">
+            <rect x="537" y="665" width="38" height="38" fill="#944C2B"/>
+            <text x="556" y="682" font-size="13" fill="#F7F4EE" text-anchor="middle" letter-spacing="1">造</text>
+            <text x="556" y="698" font-size="13" fill="#F7F4EE" text-anchor="middle" letter-spacing="1">物</text>
+          </g>
+        </svg>
+      </figure>
     </div>
   </section>
 
-  <!-- 4. 杂志 -->
-  <section class="theme t-mag" id="t-mag">
-    <div class="mag-v">欢迎来访</div>
-    <div class="wrap mag-wrap">
-      <header class="mag-top fade-up"><span>PERSONAL PAGE</span><span>个人主页</span></header>
-      <h1 class="mag-name fade-up d1">Nailcui</h1>
-      <div class="mag-rule fade-up d2"><i></i></div>
-      <p class="mag-sub fade-up d3">你好，欢迎来到我的个人主页 —— 这里是记录代码、生活与想法的小角落。站点重建中，敬请期待。</p>
-      <div class="mag-links fade-up d4">
-        <a class="mag-link" href="./fog.html">世界迷雾</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="./track.html">行迹轨迹</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="./rivers.html">河流流域</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="./tools/">在线工具</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="./games/">小游戏</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="./models/">3D 模型</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="./tiles/">磁力片搭建</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="./blocks/">积木创意搭建</a>
-        <span class="mag-sep">·</span>
-        <a class="mag-link" href="https://github.com/nailcui" target="_blank" rel="noopener">GITHUB · NAILCUI</a>
+  <!-- ── 作品精选 ────────────────────── -->
+  <section id="works">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>作品精选</h2>
+        <span class="rule" aria-hidden="true"></span>
+        <a href="#more">查看更多作品</a>
       </div>
-      <footer class="mag-foot fade-up d4">— 01 —</footer>
-    </div>
-  </section>
 
-  <!-- 5. 星空 -->
-  <section class="theme t-stars" id="t-stars">
-    <canvas class="stars-canvas" id="starsCanvas"></canvas>
-    <div class="wrap stars-wrap">
-      <p class="s-kicker fade-up">· 欢迎光临 ·</p>
-      <h1 class="s-name fade-up d1">Nailcui</h1>
-      <p class="s-sub fade-up d2">你好，欢迎来到我的个人主页。</p>
-      <div class="s-btns fade-up d3">
-        <a class="s-btn" href="./fog.html">🌫 世界迷雾</a>
-        <a class="s-btn s-btn-ghost" href="./track.html">🧭 行迹轨迹</a>
-        <a class="s-btn s-btn-ghost" href="./rivers.html">🌊 河流流域</a>
-        <a class="s-btn s-btn-ghost" href="./tools/">🧰 在线工具</a>
-        <a class="s-btn s-btn-ghost" href="./games/">🎮 小游戏</a>
-        <a class="s-btn s-btn-ghost" href="./models/">🏗 3D 模型</a>
-        <a class="s-btn s-btn-ghost" href="./tiles/">🧩 磁力片搭建</a>
-        <a class="s-btn s-btn-ghost" href="./blocks/">🪵 积木创意搭建</a>
-        <a class="s-btn s-btn-ghost" href="https://github.com/nailcui" target="_blank" rel="noopener">GitHub</a>
+      <div class="works">
+
+        <article class="work">
+          <a class="work-media" href="./fog.html" tabindex="-1" aria-hidden="true">
+            <svg viewBox="0 0 220 150" stroke="#4d4438" fill="none" stroke-width="1.4">
+              <path d="M 12 108 C 50 76 88 96 122 74 C 150 60 178 82 208 66" opacity=".8"/>
+              <path d="M 12 122 C 60 100 110 116 150 96 C 175 86 198 100 208 92" opacity=".5"/>
+              <path d="M 22 94 q 30 -6 60 0 q 30 6 58 -2" stroke-dasharray="1 5" opacity=".4"/>
+              <path d="M 30 132 q 34 -5 66 0 q 30 4 56 -2" stroke-dasharray="1 5" opacity=".3"/>
+              <circle cx="52" cy="58" r="2.5"/><circle cx="138" cy="58" r="2.5"/>
+              <circle cx="168" cy="44" r="2.5"/><circle cx="70" cy="64" r="2.5"/>
+              <circle cx="102" cy="52" r="3" fill="#944C2B" stroke="none"/>
+              <circle cx="102" cy="52" r="6.5" stroke-dasharray="1.5 3" opacity=".45" stroke-width="1"/>
+              <path d="M 52 58 C 80 42 122 40 168 44" stroke-dasharray="3 4" opacity=".55"/>
+            </svg>
+          </a>
+          <div>
+            <span class="work-cat">独立开发</span>
+            <h3><a href="./fog.html">世界迷雾</a></h3>
+            <p>去过的城市把地图上的迷雾一片片点亮：自绘底图、市域光效与行迹图层，走过的路都留在上面。</p>
+            <a class="enter" href="./fog.html">进入 →</a>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work-media" href="./track.html" tabindex="-1" aria-hidden="true">
+            <svg viewBox="0 0 220 150" stroke="#4d4438" fill="none" stroke-width="1.4">
+              <path d="M 14 118 L 58 62 L 96 104 L 128 48 L 168 96 L 206 74" opacity=".7"/>
+              <path d="M 58 62 L 64 80 M 128 48 L 134 66 M 168 96 L 172 82" stroke-width=".9" opacity=".35"/>
+              <path d="M 24 132 C 60 118 78 92 106 86 C 140 80 150 60 178 52 C 190 48 198 44 204 40" stroke-width="1.6"/>
+              <circle cx="60" cy="116" r="2" fill="#4d4438" stroke="none"/>
+              <circle cx="106" cy="86" r="2" fill="#4d4438" stroke="none"/>
+              <circle cx="150" cy="60" r="2" fill="#4d4438" stroke="none"/>
+              <circle cx="178" cy="52" r="2" fill="#4d4438" stroke="none"/>
+              <circle cx="204" cy="40" r="3" fill="#944C2B" stroke="none"/>
+            </svg>
+          </a>
+          <div>
+            <span class="work-cat">历史探索</span>
+            <h3><a href="./track.html">行迹轨迹</a></h3>
+            <p>把比尔·波特书里的一站站排成长线路图：G318、黄河之旅、彩云之南，跟着文字去远行。</p>
+            <a class="enter" href="./track.html">进入 →</a>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work-media" href="./tiles/" tabindex="-1" aria-hidden="true">
+            <svg viewBox="0 0 220 150" stroke="#4d4438" fill="none" stroke-width="1.4">
+              <path d="M 96 82 L 112 91 L 96 100 L 80 91 Z"/>
+              <path d="M 80 91 L 80 103 L 96 112 L 96 100 M 112 91 L 112 103 L 96 112"/>
+              <path d="M 128 82 L 144 91 L 128 100 L 112 91 Z"/>
+              <path d="M 112 91 L 112 103 L 128 112 L 128 100 M 144 91 L 144 103 L 128 112"/>
+              <path d="M 112 54 L 128 63 L 112 72 L 96 63 Z"/>
+              <path d="M 96 63 L 96 75 L 112 84 M 128 63 L 128 75 L 112 84"/>
+              <path d="M 154 118 L 178 96 L 178 118 Z"/>
+              <circle cx="112" cy="50" r="2" fill="#944C2B" stroke="none"/>
+              <circle cx="96" cy="100" r="1.4" fill="#4d4438" stroke="none"/>
+              <circle cx="128" cy="100" r="1.4" fill="#4d4438" stroke="none"/>
+              <circle cx="112" cy="91" r="1.4" fill="#4d4438" stroke="none"/>
+            </svg>
+          </a>
+          <div>
+            <span class="work-cat">独立开发</span>
+            <h3><a href="./tiles/">磁力片搭建</a></h3>
+            <p>亲子 3D 搭建教学：一步一片、自动吸附，从阳光小房子到呜呜小火车，跟着拼就能成。</p>
+            <a class="enter" href="./tiles/">进入 →</a>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- 更多作品（其余模块目录） -->
+      <div class="more-list" id="more">
+        <a href="./rivers.html">
+          <span class="m-name">河流流域</span><span class="m-cat">历史探索</span>
+          <span class="m-desc">中国水系图：十大流域分色，放大后是密密麻麻的小支流。</span>
+          <span class="m-arr">→</span>
+        </a>
+        <a href="./tools/">
+          <span class="m-name">在线工具</span><span class="m-cat">技术实践</span>
+          <span class="m-desc">JSON 格式化、文本对比、正则测试、白板速记，数据不出浏览器。</span>
+          <span class="m-arr">→</span>
+        </a>
+        <a href="./games/bridge.html">
+          <span class="m-name">造桥游戏</span><span class="m-cat">技术实践</span>
+          <span class="m-desc">手写 XPBD 物理的搭桥过车：构件按拉压受力着色，卡车驶过见真章。</span>
+          <span class="m-arr">→</span>
+        </a>
+        <a href="./models/">
+          <span class="m-name">3D 模型</span><span class="m-cat">技术实践</span>
+          <span class="m-desc">手写 WebGL 渲染的挖掘机、装载机、推土机，可驾驶、有自动演示。</span>
+          <span class="m-arr">→</span>
+        </a>
+        <a href="./blocks/">
+          <span class="m-name">积木创意搭建</span><span class="m-cat">独立开发</span>
+          <span class="m-desc">阿基米德积木作品库：高塔、小桥、穹顶，看结构找灵感。</span>
+          <span class="m-arr">→</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- 样式切换条 -->
-  <nav class="switcher" id="switcher" aria-label="首页样式切换" style="display:none">
-    <button type="button" data-t="minimal" class="on" aria-pressed="true">简约</button>
-    <button type="button" data-t="term" aria-pressed="false">终端</button>
-    <button type="button" data-t="aurora" aria-pressed="false">极光</button>
-    <button type="button" data-t="mag" aria-pressed="false">杂志</button>
-    <button type="button" data-t="stars" aria-pressed="false">星空</button>
-  </nav>
-  <div class="hint" id="hint">点击底部切换首页样式，选择会自动记住</div>
+  <!-- ── 近期随笔 ────────────────────── -->
+  <section id="essays" class="essays">
+    <div class="wrap">
+      <div>
+        <div class="sec-head">
+          <h2>近期随笔</h2>
+          <span class="rule" aria-hidden="true"></span>
+          <span class="more">待整理 · 慢慢写</span>
+        </div>
+        <!-- 占位目录：文章上线后改为 <a> 链接 -->
+        <ol>
+          <li><time>2026-11-12</time><span class="e-title">中国茶叶如何走向世界：从中国到锡兰<span class="e-note">构思中</span></span></li>
+          <li><time>2026-10-08</time><span class="e-title">AI 时代，程序员还能做些什么？<span class="e-note">构思中</span></span></li>
+          <li><time>2026-09-21</time><span class="e-title">关于「运气」的一种可设计的思路<span class="e-note">草稿</span></span></li>
+          <li><time>2026-08-30</time><span class="e-title">在杭州周边，寻找历史的痕迹<span class="e-note">草稿</span></span></li>
+        </ol>
+      </div>
 
-<script>
-(function () {
-  'use strict';
+      <!-- 江南山水线稿（低饱和，融于纸面） -->
+      <figure class="essays-art" role="img" aria-label="江南山水线稿：远山、石桥、小舟与水榭亭台">
+        <svg viewBox="0 0 520 400" fill="none" stroke="#6b6156" xmlns="http://www.w3.org/2000/svg">
+          <g opacity=".28" stroke-width="1.1">
+            <path d="M 10 190 C 90 150 170 175 240 160 C 300 148 350 165 420 150 C 460 142 490 150 510 145"/>
+          </g>
+          <g opacity=".5" stroke-width="1.2">
+            <path d="M 40 250 C 120 205 200 225 300 205 C 360 195 420 210 470 198"/>
+            <path d="M 302 158 C 316 146 344 146 358 158"/>
+            <path d="M 302 158 C 298 155 296 150 297 146"/>
+            <path d="M 358 158 C 362 155 364 150 363 146"/>
+            <path d="M 316 176 L 316 160 M 344 176 L 344 160 M 308 176 L 352 176"/>
+            <path d="M 302 180 L 358 180" opacity=".6"/>
+          </g>
+          <g opacity=".4" stroke-width="1">
+            <path d="M 20 296 C 120 290 240 298 360 292 C 430 288 480 294 505 290"/>
+            <path d="M 44 314 C 130 309 210 315 288 310" opacity=".6"/>
+            <path d="M 320 316 C 380 312 440 318 492 314" opacity=".5"/>
+          </g>
+          <g stroke-width="1.5" opacity=".65">
+            <path d="M 150 296 C 175 276 215 276 240 296"/>
+            <path d="M 146 296 L 244 296"/>
+            <path d="M 160 296 L 160 288 M 180 288 L 180 282 M 200 285 L 200 280 M 220 288 L 220 282 M 234 296 L 234 288"/>
+          </g>
+          <g opacity=".3" stroke-width="1" stroke-dasharray="2 5">
+            <path d="M 156 308 C 180 318 210 318 234 308"/>
+          </g>
+          <g opacity=".55" stroke-width="1.2">
+            <path d="M 470 300 C 472 286 468 276 474 264"/>
+            <path d="M 478 300 C 481 288 478 280 484 270"/>
+            <path d="M 462 300 C 462 290 459 284 462 276"/>
+          </g>
+          <g opacity=".6" stroke-width="1.2">
+            <path d="M 90 322 C 100 328 118 328 128 322"/>
+            <path d="M 108 322 L 108 306"/>
+            <path d="M 108 306 L 122 312 L 108 316 Z"/>
+          </g>
+          <g opacity=".4" stroke-width="1.2">
+            <path d="M 408 96 q 8 -7 16 0 M 426 108 q 8 -7 16 0"/>
+          </g>
+          <g opacity=".25" stroke-width="1" stroke-dasharray="1 6">
+            <path d="M 60 210 q 60 -8 120 -2 q 70 6 140 -2"/>
+          </g>
+        </svg>
+      </figure>
+    </div>
+  </section>
 
-  var THEMES = ['minimal', 'term', 'aurora', 'mag', 'stars'];
-  var KEY = 'hp:style';
-  var COLORS = { minimal: '#fafafa', term: '#0d1117', aurora: '#0a0e1a', mag: '#f6f1e7', stars: '#050810' };
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var metaColor = document.querySelector('meta[name="theme-color"]');
+  <!-- ── 关于 ────────────────────────── -->
+  <section id="about" class="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>关于</h2>
+        <span class="rule" aria-hidden="true"></span>
+      </div>
+      <div class="inner">
+        <p>我是 nailcui，一名后端开发者。这里是我长期营造的一小块自留地：放作品，也放想法 —— 写代码之余，关注历史与文化，做一些有趣的实验，慢慢把不确定的想法变成确定的东西。</p>
+        <p>整站为纯静态手工搭建：无框架、无构建工具、运行时零外部请求，浏览数据只保存在你自己的浏览器里。</p>
+        <p class="fine">页面中的地图均为示意图，仅供效果展示。</p>
+      </div>
+    </div>
+  </section>
 
-  var sections = {}, btns = {};
-  THEMES.forEach(function (t) {
-    sections[t] = document.getElementById('t-' + t);
-    btns[t] = document.querySelector('.switcher [data-t="' + t + '"]');
-  });
-  var switcher = document.getElementById('switcher');
-  var hint = document.getElementById('hint');
+</main>
 
-  var current = null;
-  var termTimer = null;
-  var particles = null;
+<footer>
+  <div class="wrap">
+    <p>© 2026 nailcui · 对世界保持好奇</p>
+    <!-- 更多入口可按需追加：X / Email / RSS -->
+    <div class="links">
+      <a href="https://github.com/nailcui" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</footer>
 
-  /* ---------------- 终端打字机 ---------------- */
-  var TERM_LINES = [
-    { type: 'in',  text: 'whoami' },
-    { type: 'out', text: 'nailcui' },
-    { type: 'in',  text: 'cat welcome.txt' },
-    { type: 'out', text: '你好，欢迎来到我的个人主页。' },
-    { type: 'out', text: '站点重建中，敬请期待 :)', dim: true },
-    { type: 'in',  text: 'open ./fog.html', href: './fog.html', label: '世界迷雾 · World Fog ↗' },
-    { type: 'in',  text: 'open ./track.html', href: './track.html', label: '行迹轨迹 · Track ↗' },
-    { type: 'in',  text: 'open ./rivers.html', href: './rivers.html', label: '河流流域 · Rivers ↗' },
-    { type: 'in',  text: 'open ./tools/', href: './tools/', label: '在线工具 · Tools ↗' },
-    { type: 'in',  text: 'open ./games/', href: './games/', label: '小游戏 · Games ↗' },
-    { type: 'in',  text: 'open ./models/', href: './models/', label: '3D 模型 · Models ↗' },
-    { type: 'in',  text: 'open ./tiles/', href: './tiles/', label: '磁力片搭建 · Tiles ↗' },
-    { type: 'in',  text: 'open ./blocks/', href: './blocks/', label: '积木创意搭建 · Blocks ↗' },
-    { type: 'in',  text: 'open github.com/nailcui', href: 'https://github.com/nailcui', label: 'github.com/nailcui ↗', blank: true }
-  ];
-
-  function esc(s) {
-    return s.replace(/[&<>]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
-    });
-  }
-
-  function startTerm() {
-    var body = document.getElementById('termBody');
-    clearTimeout(termTimer);
-    body.innerHTML = '';
-    var mk = function (html) {
-      var d = document.createElement('div');
-      d.className = 'tl';
-      d.innerHTML = html;
-      body.appendChild(d);
-      return d;
-    };
-    var linkHtml = function (l) {
-      return '<a href="' + l.href + '"' + (l.blank ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l.label) + '</a>';
-    };
-    if (reduced) {
-      TERM_LINES.forEach(function (l) {
-        if (l.type === 'in' && l.href) mk('<span class="p">$</span> ' + linkHtml(l));
-        else if (l.type === 'in') mk('<span class="p">$</span> ' + esc(l.text));
-        else mk(l.dim ? '<span class="dim">' + esc(l.text) + '</span>' : esc(l.text));
-      });
-      mk('<span class="p">$</span> <span class="cursor"></span>');
-      return;
-    }
-    var i = 0;
-    var next = function () {
-      if (i >= TERM_LINES.length) {
-        mk('<span class="p">$</span> <span class="cursor"></span>');
-        return;
-      }
-      var l = TERM_LINES[i++];
-      if (l.type === 'in') {
-        var d = mk('<span class="p">$</span> <span class="cursor"></span>');
-        var c = 0;
-        var type = function () {
-          c++;
-          d.innerHTML = '<span class="p">$</span> ' + esc(l.text.slice(0, c)) + '<span class="cursor"></span>';
-          if (c < l.text.length) termTimer = setTimeout(type, 38);
-          else {
-            if (l.href) d.innerHTML = '<span class="p">$</span> ' + linkHtml(l);
-            termTimer = setTimeout(next, 380);
-          }
-        };
-        type();
-      } else {
-        mk(l.dim ? '<span class="dim">' + esc(l.text) + '</span>' : esc(l.text));
-        termTimer = setTimeout(next, 260);
-      }
-    };
-    next();
-  }
-
-  /* ---------------- 星空粒子 ---------------- */
-  function initStars() {
-    var cv = document.getElementById('starsCanvas');
-    var ctx = cv.getContext('2d');
-    var W = 0, H = 0, pts = [], raf = null;
-    var mouse = { x: -1e4, y: -1e4 };
-
-    function resize() {
-      W = cv.clientWidth; H = cv.clientHeight;
-      if (!W || !H) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = W * dpr; cv.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(130, Math.max(40, (W * H) / 14000)));
-      pts = [];
-      for (var k = 0; k < n; k++) {
-        pts.push({
-          x: Math.random() * W, y: Math.random() * H,
-          vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
-          r: Math.random() * 1.6 + .6
-        });
-      }
-    }
-
-    function drawStatic() {
-      ctx.clearRect(0, 0, W, H);
-      pts.forEach(function (p) {
-        ctx.fillStyle = 'rgba(220,230,255,.85)';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, 7);
-        ctx.fill();
-      });
-    }
-
-    function frame() {
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        p.x += p.vx; p.y += p.vy;
-        var dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
-        if (d2 < 14400) {
-          var d = Math.sqrt(d2) || 1;
-          p.x += dx / d * 1.2; p.y += dy / d * 1.2;
-        }
-        if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
-        if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
-        for (var j = i + 1; j < pts.length; j++) {
-          var q = pts[j], ex = p.x - q.x, ey = p.y - q.y, dist2 = ex * ex + ey * ey;
-          if (dist2 < 12100) {
-            ctx.strokeStyle = 'rgba(150,175,255,' + (.35 * (1 - dist2 / 12100)).toFixed(3) + ')';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.stroke();
-          }
-        }
-        ctx.fillStyle = 'rgba(220,230,255,.85)';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, 7);
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(frame);
-    }
-
-    cv.parentElement.addEventListener('pointermove', function (e) {
-      var r = cv.getBoundingClientRect();
-      mouse.x = e.clientX - r.left;
-      mouse.y = e.clientY - r.top;
-    });
-    cv.parentElement.addEventListener('pointerleave', function () {
-      mouse.x = -1e4; mouse.y = -1e4;
-    });
-    window.addEventListener('resize', resize);
-    resize();
-
-    return {
-      start: function () {
-        resize();
-        if (!W || !H) return;
-        if (raf) return;
-        if (reduced) { drawStatic(); return; }
-        raf = requestAnimationFrame(frame);
-      },
-      stop: function () {
-        if (raf) { cancelAnimationFrame(raf); raf = null; }
-      }
-    };
-  }
-
-  /* ---------------- 主题切换 ---------------- */
-  function show(t, save) {
-    if (THEMES.indexOf(t) === -1) t = 'minimal';
-    if (t === current) return;
-    if (current === 'stars' && particles) particles.stop();
-    clearTimeout(termTimer);
-
-    THEMES.forEach(function (k) {
-      sections[k].classList.toggle('active', k === t);
-      btns[k].classList.toggle('on', k === t);
-      btns[k].setAttribute('aria-pressed', k === t ? 'true' : 'false');
-    });
-    current = t;
-    if (metaColor) metaColor.setAttribute('content', COLORS[t]);
-    if (save !== false) {
-      try { localStorage.setItem(KEY, t); } catch (e) {}
-    }
-    if (t === 'term') startTerm();
-    if (t === 'stars') {
-      if (!particles) particles = initStars();
-      particles.start();
-    }
-  }
-
-  switcher.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-t]');
-    if (b) show(b.getAttribute('data-t'));
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    var i = THEMES.indexOf(current);
-    var n = (i + (e.key === 'ArrowRight' ? 1 : -1) + THEMES.length) % THEMES.length;
-    show(THEMES[n]);
-  });
-
-  /* ---------------- 初始化 ---------------- */
-  switcher.style.display = 'flex';
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (!saved && !reduced) {
-    hint.classList.add('show');
-    setTimeout(function () { hint.classList.remove('show'); }, 3200);
-  }
-  show(saved || 'minimal', false);
-})();
-</script>
+</div>
 </body>
 </html>
