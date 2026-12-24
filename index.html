@@ -287,175 +287,286 @@
         </div>
       </div>
 
-      <!-- 古建测绘手稿：五层楼阁式塔（复用）+ 绿色圆衬 + 斗拱详图 + 山水点景 -->
-      <figure class="hero-art" role="img" aria-label="中国古代楼阁式塔的手绘测绘线稿，配以比例辅助线、斗拱详图、远山与朱红印章">
+      <!-- 应县木塔测绘手稿：八角五层六檐 + 副阶周匝 + 平座栏杆 + 塔刹相轮 + 绿色圆衬 + 柱头铺作斗拱详图 + 山水点景 -->
+      <figure class="hero-art" role="img" aria-label="应县木塔的手绘测绘线稿：八角五层六檐、副阶廊柱、平座栏杆与塔刹相轮，配以比例辅助线、柱头铺作斗拱详图、远山与朱红印章">
         <svg viewBox="0 0 790 700" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <filter id="pencil" x="-6%" y="-6%" width="112%" height="112%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.016 0.02" numOctaves="2" seed="7" result="n"/>
-              <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/>
+              <feTurbulence type="fractalNoise" baseFrequency="0.02 0.026" numOctaves="2" seed="7" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3"/>
             </filter>
-            <!-- 单元屋檐：檐口曲线 + 瓦垄虚线 + 翘角 -->
+            <!-- 单元屋檐：檐口曲线 + 角梁脊线 + 双排瓦垄 + 翘角 -->
             <g id="eave" stroke="#4d4438">
               <path d="M -130 30 C -85 45 -45 24 0 5 C 45 24 85 45 130 30" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
+              <path d="M -16 6 L 16 6" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
+              <path d="M -14 8 C -58 16 -100 24 -124 28" stroke-width="1" opacity=".55" vector-effect="non-scaling-stroke"/>
+              <path d="M 14 8 C 58 16 100 24 124 28" stroke-width="1" opacity=".55" vector-effect="non-scaling-stroke"/>
               <path d="M -104 39 C -68 48 -36 30 0 13 C 36 30 68 48 104 39" stroke-width=".9" stroke-dasharray="2 5" opacity=".5" vector-effect="non-scaling-stroke"/>
+              <path d="M -96 43 C -64 50 -34 34 0 18 C 34 34 64 50 96 43" stroke-width=".8" stroke-dasharray="2 5" stroke-dashoffset="2.5" opacity=".38" vector-effect="non-scaling-stroke"/>
               <path d="M -118 44 C -80 55 -44 34 0 16 C 44 34 80 55 118 44" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
               <path d="M -130 30 C -136 26 -139 20 -138 14" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
               <path d="M 130 30 C 136 26 139 20 138 14" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
-              <path d="M -16 6 L 16 6" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
             </g>
           </defs>
 
           <!-- 绿色圆衬（唤出主体） -->
-          <circle cx="300" cy="205" r="118" fill="#E7EFDA"/>
+          <circle cx="312" cy="210" r="115" fill="#E7EFDA"/>
 
           <!-- 远山 / 地面 / 植物点景（淡淡的） -->
           <g stroke="#6b6156" opacity=".9">
-            <path d="M 8 560 C 90 505 170 540 252 512" stroke-width="1.1" opacity=".2"/>
-            <path d="M 378 548 C 460 505 540 535 640 508 C 700 494 740 500 764 494" stroke-width="1.1" opacity=".17"/>
-            <path d="M 36 650 C 200 641 460 641 704 650" stroke-width="1.2" opacity=".28"/>
-            <path d="M 88 662 C 240 656 460 656 646 662" stroke-width="1" opacity=".18"/>
-            <path d="M 186 640 C 184 622 189 608 184 594" stroke-width="1.3" opacity=".5"/>
-            <path d="M 185 614 C 177 610 170 608 165 604" stroke-width="1.1" opacity=".45"/>
-            <path d="M 157 593 C 158 580 170 573 181 576 C 191 571 203 577 206 587 C 196 592 168 596 157 593 Z" stroke-width="1.1" opacity=".45"/>
-            <path d="M 150 612 C 152 598 166 591 180 594 C 193 589 208 596 211 606 C 198 612 164 616 150 612 Z" stroke-width="1.1" opacity=".45"/>
+            <path d="M 8 548 C 90 496 170 532 250 506" stroke-width="1.1" opacity=".2"/>
+            <path d="M 380 540 C 460 498 540 528 640 502 C 700 488 740 494 764 488" stroke-width="1.1" opacity=".17"/>
+            <path d="M 36 652 C 200 643 460 643 704 652" stroke-width="1.2" opacity=".28"/>
+            <path d="M 88 663 C 240 657 460 657 646 663" stroke-width="1" opacity=".18"/>
+            <path d="M 186 652 C 184 634 189 620 184 606" stroke-width="1.3" opacity=".5"/>
+            <path d="M 185 626 C 177 622 170 620 165 616" stroke-width="1.1" opacity=".45"/>
+            <path d="M 157 605 C 158 592 170 585 181 588 C 191 583 203 589 206 599 C 196 604 168 608 157 605 Z" stroke-width="1.1" opacity=".45"/>
+            <path d="M 150 624 C 152 610 166 603 180 606 C 193 601 208 608 211 618 C 198 624 164 628 150 624 Z" stroke-width="1.1" opacity=".45"/>
             <path d="M 118 84 q 8 -7 16 0 M 136 96 q 8 -7 16 0" stroke-width="1.2" opacity=".4"/>
           </g>
 
           <!-- 测绘辅助线（细虚线 + 标尺） -->
           <g stroke="#8b7e6d" font-family="'Noto Serif SC','Songti SC','SimSun',serif">
             <path d="M 320 30 L 320 668" stroke-width=".8" stroke-dasharray="3 7" opacity=".26"/>
-            <circle cx="320" cy="150" r="95" stroke-width=".8" stroke-dasharray="4 7" opacity=".16"/>
+            <circle cx="312" cy="210" r="121" stroke-width=".8" stroke-dasharray="4 7" opacity=".14"/>
             <g stroke-width=".7" opacity=".2">
-              <path d="M 60 94 L 556 94" stroke-dasharray="5 6"/>
-              <path d="M 60 176 L 556 176" stroke-dasharray="5 6"/>
-              <path d="M 60 290 L 556 290" stroke-dasharray="5 6"/>
-              <path d="M 60 404 L 556 404" stroke-dasharray="5 6"/>
-              <path d="M 60 522 L 556 522" stroke-dasharray="5 6"/>
+              <path d="M 60 100 L 556 100" stroke-dasharray="5 6"/>
+              <path d="M 60 174 L 556 174" stroke-dasharray="5 6"/>
+              <path d="M 60 250 L 556 250" stroke-dasharray="5 6"/>
+              <path d="M 60 330 L 556 330" stroke-dasharray="5 6"/>
+              <path d="M 60 416 L 556 416" stroke-dasharray="5 6"/>
             </g>
             <g fill="#8b7e6d" opacity=".7" font-size="12" text-anchor="end">
-              <text x="52" y="98">五</text><text x="52" y="180">四</text><text x="52" y="294">三</text>
-              <text x="52" y="408">二</text><text x="52" y="526">一</text>
+              <text x="52" y="104">五</text><text x="52" y="178">四</text><text x="52" y="254">三</text>
+              <text x="52" y="334">二</text><text x="52" y="420">一</text>
             </g>
             <g stroke-width=".9" opacity=".45">
-              <path d="M 764 30 L 764 640"/>
-              <path d="M 760 38 L 764 30 L 768 38"/>
-              <path d="M 760 632 L 764 640 L 768 632"/>
+              <path d="M 764 24 L 764 646"/>
+              <path d="M 760 32 L 764 24 L 768 32"/>
+              <path d="M 760 638 L 764 646 L 768 638"/>
             </g>
             <text x="780" y="335" font-size="11" fill="#8b7e6d" opacity=".7" writing-mode="vertical-rl" letter-spacing="4">通高</text>
           </g>
 
-          <!-- 塔身（手绘抖动滤镜） -->
+          <!-- 塔身（手绘抖动滤镜）：八角五层六檐 + 副阶周匝 + 平座 + 塔刹 -->
           <g filter="url(#pencil)" stroke="#4d4438">
-            <!-- 塔刹：宝珠 + 相轮 + 链 -->
+            <!-- 塔刹：火焰宝珠 + 五重相轮 + 仰莲 + 铁链 -->
             <g>
-              <path d="M 320 92 L 320 32" stroke-width="1.6"/>
-              <path d="M 320 22 C 316.5 18 316.5 13 320 9 C 323.5 13 323.5 18 320 22" stroke-width="1.2"/>
-              <circle cx="320" cy="28" r="3.5" stroke-width="1.2"/>
-              <ellipse cx="320" cy="78" rx="14" ry="3"/>
-              <ellipse cx="320" cy="66" rx="11" ry="2.8"/>
-              <ellipse cx="320" cy="54" rx="8" ry="2.5"/>
-              <path d="M 306 78 C 297 84 295 90 298 96 M 334 78 C 343 84 345 90 342 96" stroke-width=".9" opacity=".6"/>
+              <path d="M 320 100 L 320 24" stroke-width="1.5"/>
+              <path d="M 320 6 C 315 12 315 18 320 23 C 325 18 325 12 320 6" stroke-width="1.2"/>
+              <circle cx="320" cy="30" r="4" stroke-width="1.2"/>
+              <ellipse cx="320" cy="44" rx="10" ry="2.6"/>
+              <ellipse cx="320" cy="55" rx="12" ry="3"/>
+              <ellipse cx="320" cy="67" rx="14" ry="3.4"/>
+              <ellipse cx="320" cy="79" rx="16" ry="3.8"/>
+              <ellipse cx="320" cy="91" rx="17.5" ry="4"/>
+              <path d="M 303 98 C 300 92 308 89 320 93 C 332 89 340 92 337 98" stroke-width="1" opacity=".8"/>
+              <path d="M 320 38 C 310 66 282 94 248 112" stroke-width=".7" opacity=".4"/>
+              <path d="M 320 38 C 330 66 358 94 392 112" stroke-width=".7" opacity=".4"/>
             </g>
-            <!-- 五重檐（由上至下渐宽） -->
-            <use href="#eave" transform="translate(320 94) scale(.68)"/>
-            <use href="#eave" transform="translate(320 176) scale(.8)"/>
-            <use href="#eave" transform="translate(320 290) scale(.92)"/>
-            <use href="#eave" transform="translate(320 404) scale(1.04)"/>
-            <use href="#eave" transform="translate(320 522) scale(1.16)"/>
-            <!-- 五层塔身：轮廓、门、窗、平座 -->
+            <!-- 六重檐（自塔顶至副阶，渐宽） -->
+            <use href="#eave" transform="translate(320 100) scale(.6)"/>
+            <use href="#eave" transform="translate(320 174) scale(.72)"/>
+            <use href="#eave" transform="translate(320 250) scale(.84)"/>
+            <use href="#eave" transform="translate(320 330) scale(.96)"/>
+            <use href="#eave" transform="translate(320 416) scale(1.1)"/>
+            <use href="#eave" transform="translate(320 536) scale(1.22)"/>
+
+            <!-- 五层塔身：角柱、斗拱带、直棂窗、拱门、匾额 -->
             <g stroke-width="1.4">
-              <path d="M 276 106 L 364 106 L 364 182 L 276 182 Z"/>
-              <path d="M 282 111 L 358 111" stroke-width=".9" opacity=".5"/>
-              <path d="M 281 117 L 359 117" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
-              <path d="M 310 182 L 310 162 C 310 156 330 156 330 156 L 330 182"/>
-              <path d="M 288 130 L 298 130 L 298 144 L 288 144 Z M 293 130 L 293 144 M 288 137 L 298 137" stroke-width="1.1"/>
-              <path d="M 342 130 L 352 130 L 352 144 L 342 144 Z M 347 130 L 347 144 M 342 137 L 352 137" stroke-width="1.1"/>
-              <path d="M 269 190 L 371 190 L 371 296 L 269 296 Z"/>
-              <path d="M 275 195 L 365 195" stroke-width=".9" opacity=".5"/>
-              <path d="M 274 200 L 366 200" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
-              <path d="M 310 296 L 310 274 C 310 268 330 268 330 268 L 330 296"/>
-              <path d="M 281 240 L 291 240 L 291 254 L 281 254 Z M 286 240 L 286 254 M 281 247 L 291 247" stroke-width="1.1"/>
-              <path d="M 349 240 L 359 240 L 359 254 L 349 254 Z M 354 240 L 354 254 M 349 247 L 359 247" stroke-width="1.1"/>
-              <path d="M 262 306 L 378 306 L 378 410 L 262 410 Z"/>
-              <path d="M 268 311 L 372 311" stroke-width=".9" opacity=".5"/>
-              <path d="M 267 316 L 373 316" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
-              <path d="M 309 410 L 309 388 C 309 382 331 382 331 382 L 331 410"/>
-              <path d="M 274 356 L 284 356 L 284 370 L 274 370 Z M 279 356 L 279 370 M 274 363 L 284 363" stroke-width="1.1"/>
-              <path d="M 356 356 L 366 356 L 366 370 L 356 370 Z M 361 356 L 361 370 M 356 363 L 366 363" stroke-width="1.1"/>
-              <path d="M 255 422 L 385 422 L 385 528 L 255 528 Z"/>
-              <path d="M 261 427 L 379 427" stroke-width=".9" opacity=".5"/>
-              <path d="M 260 432 L 380 432" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
-              <path d="M 308 528 L 308 506 C 308 500 332 500 332 500 L 332 528"/>
-              <path d="M 267 476 L 277 476 L 277 490 L 267 490 Z M 272 476 L 272 490 M 267 483 L 277 483" stroke-width="1.1"/>
-              <path d="M 363 476 L 373 476 L 373 490 L 363 490 Z M 368 476 L 368 490 M 363 483 L 373 483" stroke-width="1.1"/>
-              <!-- 平座栏杆（首层檐上） -->
-              <g stroke-width="1.1">
-                <path d="M 250 530 L 390 530"/>
-                <path d="M 250 530 L 250 539 M 275 530 L 275 539 M 300 530 L 300 539 M 320 530 L 320 539 M 340 530 L 340 539 M 365 530 L 365 539 M 390 530 L 390 539"/>
-                <path d="M 250 539 L 390 539"/>
-              </g>
-              <path d="M 246 541 L 394 541 L 394 640 L 246 640 Z"/>
-              <path d="M 252 546 L 388 546" stroke-width=".9" opacity=".5"/>
-              <path d="M 251 551 L 389 551" stroke-width=".9" stroke-dasharray="2.5 5" opacity=".4"/>
-              <path d="M 304 640 L 304 600 C 304 593 336 593 336 593 L 336 640"/>
-              <path d="M 320 593 L 320 640" stroke-width="1.1"/>
-              <path d="M 266 566 L 276 566 L 276 584 L 266 584 Z M 271 566 L 271 584 M 266 575 L 276 575" stroke-width="1.1"/>
-              <path d="M 364 566 L 374 566 L 374 584 L 364 584 Z M 369 566 L 369 584 M 364 575 L 374 575" stroke-width="1.1"/>
-              <!-- 台基（两级） -->
+              <!-- 五层 -->
+              <path d="M 277 111 L 363 111 L 363 146 L 277 146 Z"/>
+              <path d="M 286 111 L 286 146 M 354 111 L 354 146" stroke-width=".9" opacity=".5"/>
+              <path d="M 281 116 L 359 116" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 281 121 L 359 121" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <path d="M 311 146 L 311 132 C 311 127 329 127 329 127 L 329 146" stroke-width="1.2"/>
+              <path d="M 320 128 L 320 146" stroke-width=".9" opacity=".6"/>
+              <path d="M 288 122 L 298 122 L 298 134 L 288 134 Z M 293 122 L 293 134 M 288 128 L 298 128" stroke-width="1"/>
+              <path d="M 342 122 L 352 122 L 352 134 L 342 134 Z M 347 122 L 347 134 M 342 128 L 352 128" stroke-width="1"/>
+              <!-- 平座五 -->
               <g stroke-width="1.3">
-                <path d="M 218 640 L 422 640 L 422 652 L 218 652 Z"/>
-                <path d="M 190 652 L 450 652 L 450 664 L 190 664 Z"/>
+                <path d="M 268 151 L 372 151"/>
+                <path d="M 268 158 L 372 158" stroke-width=".8" opacity=".6"/>
+                <path d="M 268 164 L 372 164"/>
+                <path d="M 268 151 L 268 164 M 285 151 L 285 164 M 302 151 L 302 164 M 320 151 L 320 164 M 338 151 L 338 164 M 355 151 L 355 164 M 372 151 L 372 164" stroke-width=".9"/>
               </g>
+              <path d="M 272 167 L 368 167" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 272 171 L 368 171" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <!-- 四层 -->
+              <path d="M 271 187 L 369 187 L 369 222 L 271 222 Z"/>
+              <path d="M 280 187 L 280 222 M 360 187 L 360 222" stroke-width=".9" opacity=".5"/>
+              <path d="M 275 192 L 365 192" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 275 197 L 365 197" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <path d="M 311 222 L 311 202 C 311 197 329 197 329 197 L 329 222" stroke-width="1.2"/>
+              <path d="M 320 199 L 320 222" stroke-width=".9" opacity=".6"/>
+              <path d="M 284 200 L 294 200 L 294 212 L 284 212 Z M 289 200 L 289 212 M 284 206 L 294 206" stroke-width="1"/>
+              <path d="M 346 200 L 356 200 L 356 212 L 346 212 Z M 351 200 L 351 212 M 346 206 L 356 206" stroke-width="1"/>
+              <!-- 平座四 -->
+              <g stroke-width="1.3">
+                <path d="M 263 227 L 377 227"/>
+                <path d="M 263 234 L 377 234" stroke-width=".8" opacity=".6"/>
+                <path d="M 263 240 L 377 240"/>
+                <path d="M 263 227 L 263 240 M 282 227 L 282 240 M 301 227 L 301 240 M 320 227 L 320 240 M 339 227 L 339 240 M 358 227 L 358 240 M 377 227 L 377 240" stroke-width=".9"/>
+              </g>
+              <path d="M 267 243 L 373 243" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 267 247 L 373 247" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <!-- 三层（带匾） -->
+              <path d="M 265 265 L 375 265 L 375 302 L 265 302 Z"/>
+              <path d="M 274 265 L 274 302 M 366 265 L 366 302" stroke-width=".9" opacity=".5"/>
+              <path d="M 269 270 L 371 270" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 269 275 L 371 275" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <path d="M 304 268 L 336 268 L 336 279 L 304 279 Z" fill="#F7F4EE" stroke-width="1"/>
+              <path d="M 313 271 L 313 276 M 327 271 L 327 276" stroke-width=".9" opacity=".6"/>
+              <path d="M 311 302 L 311 286 C 311 281 329 281 329 281 L 329 302" stroke-width="1.2"/>
+              <path d="M 320 283 L 320 302" stroke-width=".9" opacity=".6"/>
+              <path d="M 280 281 L 291 281 L 291 293 L 280 293 Z M 285.5 281 L 285.5 293 M 280 287 L 291 287" stroke-width="1"/>
+              <path d="M 349 281 L 360 281 L 360 293 L 349 293 Z M 354.5 281 L 354.5 293 M 349 287 L 360 287" stroke-width="1"/>
+              <!-- 平座三 -->
+              <g stroke-width="1.3">
+                <path d="M 257 307 L 383 307"/>
+                <path d="M 257 314 L 383 314" stroke-width=".8" opacity=".6"/>
+                <path d="M 257 320 L 383 320"/>
+                <path d="M 257 307 L 257 320 M 278 307 L 278 320 M 299 307 L 299 320 M 320 307 L 320 320 M 341 307 L 341 320 M 362 307 L 362 320 M 383 307 L 383 320" stroke-width=".9"/>
+              </g>
+              <path d="M 261 323 L 379 323" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 261 327 L 379 327" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <!-- 二层 -->
+              <path d="M 259 346 L 381 346 L 381 388 L 259 388 Z"/>
+              <path d="M 268 346 L 268 388 M 372 346 L 372 388" stroke-width=".9" opacity=".5"/>
+              <path d="M 263 351 L 377 351" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 263 356 L 377 356" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <path d="M 311 388 L 311 372 C 311 367 329 367 329 367 L 329 388" stroke-width="1.2"/>
+              <path d="M 320 369 L 320 388" stroke-width=".9" opacity=".6"/>
+              <path d="M 277 361 L 288 361 L 288 373 L 277 373 Z M 282.5 361 L 282.5 373 M 277 367 L 288 367" stroke-width="1"/>
+              <path d="M 352 361 L 363 361 L 363 373 L 352 373 Z M 357.5 361 L 357.5 373 M 352 367 L 363 367" stroke-width="1"/>
+              <!-- 平座二 -->
+              <g stroke-width="1.3">
+                <path d="M 251 393 L 389 393"/>
+                <path d="M 251 400 L 389 400" stroke-width=".8" opacity=".6"/>
+                <path d="M 251 406 L 389 406"/>
+                <path d="M 251 393 L 251 406 M 274 393 L 274 406 M 297 393 L 297 406 M 320 393 L 320 406 M 343 393 L 343 406 M 366 393 L 366 406 M 389 393 L 389 406" stroke-width=".9"/>
+              </g>
+              <path d="M 255 409 L 385 409" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 255 413 L 385 413" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <!-- 首层（高身 + 匾 + 直棂窗 + 大门） -->
+              <path d="M 262 434 L 378 434 L 378 530 L 262 530 Z"/>
+              <path d="M 272 434 L 272 530 M 368 434 L 368 530" stroke-width=".9" opacity=".5"/>
+              <path d="M 266 439 L 374 439" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
+              <path d="M 266 444 L 374 444" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
+              <path d="M 296 437 L 344 437 L 344 450 L 296 450 Z" fill="#F7F4EE" stroke-width="1"/>
+              <path d="M 312 441 L 312 446 M 328 441 L 328 446" stroke-width=".9" opacity=".6"/>
+              <path d="M 282 448 L 298 448 L 298 470 L 282 470 Z M 286 448 L 286 470 M 290 448 L 290 470 M 294 448 L 294 470 M 282 459 L 298 459" stroke-width="1"/>
+              <path d="M 342 448 L 358 448 L 358 470 L 342 470 Z M 346 448 L 346 470 M 350 448 L 350 470 M 354 448 L 354 470 M 342 459 L 358 459" stroke-width="1"/>
+              <path d="M 306 530 L 306 494 C 306 487 334 487 334 487 L 334 530" stroke-width="1.3"/>
+              <path d="M 320 489 L 320 530" stroke-width="1" opacity=".7"/>
+              <!-- 副阶周匝：额枋 + 廊柱 + 廊门 -->
+              <g stroke-width="1">
+                <path d="M 238 556 L 402 556" stroke-width="1.3"/>
+                <path d="M 238 562 L 402 562"/>
+                <path d="M 244 562 L 244 618 M 248 562 L 248 618 M 266 562 L 266 618 M 270 562 L 270 618 M 288 562 L 288 618 M 292 562 L 292 618 M 352 562 L 352 618 M 356 562 L 356 618 M 374 562 L 374 618 M 378 562 L 378 618 M 396 562 L 396 618 M 400 562 L 400 618" stroke-width=".95"/>
+              </g>
+              <path d="M 306 618 L 306 585 C 306 579 334 579 334 579 L 334 618" stroke-width="1.2"/>
+              <path d="M 320 580 L 320 618" stroke-width=".9" opacity=".6"/>
+              <!-- 台基（两级 + 前踏步） -->
+              <g stroke-width="1.3">
+                <path d="M 200 618 L 440 618 L 440 634 L 200 634 Z"/>
+                <path d="M 172 634 L 468 634 L 468 650 L 172 650 Z"/>
+              </g>
+              <path d="M 200 626 L 440 626" stroke-width=".7" opacity=".35"/>
+              <path d="M 290 652 L 350 652 M 294 656 L 346 656" stroke-width=".9" opacity=".7"/>
             </g>
           </g>
 
-          <!-- 斗拱详图（右） -->
+          <!-- 柱头铺作斗拱详图（右）：照宋《营造法式》通制复刻 -->
           <g stroke="#4d4438">
-            <path d="M 452 318 C 520 300 560 272 592 248" stroke="#8b7e6d" stroke-width=".9" stroke-dasharray="4 6" opacity=".35"/>
-            <path d="M 424 204 C 500 192 560 182 606 172" stroke="#8b7e6d" stroke-width=".9" stroke-dasharray="4 6" opacity=".3"/>
-            <g transform="translate(-96 -26) scale(1.16)">
-              <g filter="url(#pencil)" stroke-width="1.3">
-                <!-- 枋 -->
-                <path d="M 570 148 L 740 148 M 570 162 L 740 162 M 570 148 L 570 162 M 740 148 L 740 162"/>
-                <!-- 大斗 -->
-                <path d="M 636 162 L 664 162 L 659 174 L 641 174 Z"/>
-                <!-- 横拱（一层跳） -->
-                <path d="M 588 184 C 610 177 690 177 712 184"/>
-                <path d="M 588 190 C 610 183 690 183 712 190"/>
-                <path d="M 588 184 C 583 182 580 178 580 173"/>
-                <path d="M 712 184 C 717 182 720 178 720 173"/>
-                <!-- 升（拱端小斗） -->
-                <path d="M 592 190 L 606 190 L 604 200 L 594 200 Z"/>
-                <path d="M 694 190 L 708 190 L 706 200 L 696 200 Z"/>
-                <!-- 短拱（二层跳） -->
-                <path d="M 614 210 C 632 204 668 204 686 210"/>
-                <path d="M 614 216 C 632 210 668 210 686 216"/>
-                <path d="M 614 216 C 610 214 608 210 608 206"/>
-                <path d="M 686 216 C 690 214 692 210 692 206"/>
-                <!-- 散斗 -->
-                <path d="M 622 216 L 634 216 L 632 226 L 624 226 Z"/>
-                <path d="M 666 216 L 678 216 L 676 226 L 668 226 Z"/>
-                <!-- 底枋 -->
-                <path d="M 596 234 L 704 234" stroke-width="1" opacity=".55"/>
-              </g>
-              <text x="566" y="132" font-size="11" fill="#736B61" opacity=".85">斗拱</text>
-              <path d="M 578 136 L 596 146" stroke="#736B61" stroke-width=".8"/>
-              <circle cx="596" cy="146" r="1.5" fill="#736B61"/>
+            <path d="M 433 278 C 490 278 540 270 584 264" stroke="#8b7e6d" stroke-width=".9" stroke-dasharray="4 6" opacity=".35"/>
+            <path d="M 449 360 C 500 352 548 338 596 328" stroke="#8b7e6d" stroke-width=".9" stroke-dasharray="4 6" opacity=".3"/>
+            <g filter="url(#pencil)" stroke-width="1.25">
+              <!-- 撩檐枋 -->
+              <path d="M 594 270 L 718 270 M 594 280 L 718 280 M 594 270 L 594 280 M 718 270 L 718 280"/>
+              <path d="M 588 264 C 630 256 680 256 722 264" stroke-width=".9" stroke-dasharray="3 5" opacity=".4"/>
+              <!-- 蚂蚱头（耍头） -->
+              <path d="M 620 280 C 638 275 656 275 674 279" stroke-width="1.15"/>
+              <path d="M 674 279 C 687 277 697 271 701 264" stroke-width="1.15"/>
+              <path d="M 620 286 C 638 281 656 281 672 285" stroke-width="1.15"/>
+              <path d="M 672 285 C 683 284 693 279 698 271" stroke-width="1.15"/>
+              <path d="M 701 264 L 698 271" stroke-width="1"/>
+              <!-- 令拱 -->
+              <path d="M 606 296 C 626 290 674 290 694 296"/>
+              <path d="M 606 308 C 626 302 674 302 694 308"/>
+              <path d="M 606 296 C 602 294 600 291 600 287" stroke-width="1"/>
+              <path d="M 694 296 C 698 294 700 291 700 287" stroke-width="1"/>
+              <!-- 令拱上散斗 -->
+              <path d="M 609 288 L 619 288 L 617 295 L 611 295 Z" stroke-width="1"/>
+              <path d="M 645 288 L 655 288 L 653 295 L 647 295 Z" stroke-width="1"/>
+              <path d="M 681 288 L 691 288 L 689 295 L 683 295 Z" stroke-width="1"/>
+              <!-- 昂（二跳，昂尖下斜） -->
+              <path d="M 616 312 C 636 306 658 306 674 309 C 682 310.5 688 314 691 320"/>
+              <path d="M 616 318 C 634 313 654 313 670 316 C 677 317.5 683 321 686 326"/>
+              <path d="M 691 320 L 686 326" stroke-width="1"/>
+              <path d="M 645 304 L 655 304 L 653 311 L 647 311 Z" stroke-width="1"/>
+              <!-- 华拱（一跳） -->
+              <path d="M 610 330 C 626 325 674 325 690 330"/>
+              <path d="M 610 336 C 626 331 674 331 690 336"/>
+              <path d="M 610 330 C 606 328 604 325 604 321" stroke-width="1"/>
+              <path d="M 690 330 C 694 328 696 325 696 321" stroke-width="1"/>
+              <path d="M 611 321 L 621 321 L 619 328 L 613 328 Z" stroke-width="1"/>
+              <path d="M 645 321 L 655 321 L 653 328 L 647 328 Z" stroke-width="1"/>
+              <path d="M 679 321 L 689 321 L 687 328 L 681 328 Z" stroke-width="1"/>
+              <!-- 泥道拱（柱中横拱） -->
+              <path d="M 622 344 C 634 339 666 339 678 344"/>
+              <path d="M 622 350 C 634 345 666 345 678 350"/>
+              <path d="M 622 344 C 619 342 617 339 617 336" stroke-width="1"/>
+              <path d="M 678 344 C 681 342 683 339 683 336" stroke-width="1"/>
+              <!-- 栌斗 -->
+              <path d="M 636 352 L 664 352 L 659 364 L 641 364 Z"/>
+              <!-- 普拍枋 -->
+              <path d="M 602 364 L 698 364 M 602 374 L 698 374 M 602 364 L 602 374 M 698 364 L 698 374"/>
+              <!-- 阑额 -->
+              <path d="M 610 374 L 690 374 M 610 384 L 690 384 M 610 374 L 610 384 M 690 374 L 690 384"/>
+              <!-- 柱头 -->
+              <path d="M 632 384 L 632 412 M 668 384 L 668 412"/>
+            </g>
+            <!-- 红色测绘标注（参考实测照片风格） -->
+            <g stroke="#A0412E" stroke-width=".8" opacity=".75">
+              <path d="M 738 364 L 738 280"/>
+              <path d="M 735 364 L 738 357 L 741 364 M 735 280 L 738 287 L 741 280"/>
+              <path d="M 734 364 L 742 364 M 734 280 L 742 280"/>
+              <path d="M 632 424 L 668 424"/>
+              <path d="M 632 421 L 639 424 L 632 427 M 668 421 L 661 424 L 668 427"/>
+              <path d="M 632 420 L 632 428 M 668 420 L 668 428"/>
+            </g>
+            <text x="750" y="322" font-size="9.5" fill="#A0412E" opacity=".8" writing-mode="vertical-rl" letter-spacing="1">三跳</text>
+            <text x="650" y="440" font-size="9.5" fill="#A0412E" opacity=".8" text-anchor="middle">柱径</text>
+            <g font-size="10.5" fill="#736B61" opacity=".85">
+              <text x="574" y="168" font-size="11.5" letter-spacing="2">柱头铺作</text>
+              <path d="M 574 174 L 648 174" stroke="#736B61" stroke-width=".7" opacity=".35"/>
+              <text x="668" y="250">撩檐枋</text>
+              <path d="M 672 253 L 650 268" stroke="#736B61" stroke-width=".8"/>
+              <circle cx="650" cy="268" r="1.5" fill="#736B61"/>
+              <text x="706" y="262">耍头</text>
+              <path d="M 704 259 L 700 264" stroke="#736B61" stroke-width=".8"/>
+              <circle cx="700" cy="264" r="1.5" fill="#736B61"/>
+              <text x="560" y="366">栌斗</text>
+              <path d="M 582 362 L 634 355" stroke="#736B61" stroke-width=".8"/>
+              <circle cx="634" cy="355" r="1.5" fill="#736B61"/>
             </g>
           </g>
 
           <!-- 手稿批注（清晰层） -->
           <g font-size="11" fill="#736B61" opacity=".85">
-            <text x="396" y="58">塔刹 · 相轮</text>
-            <path d="M 392 62 L 344 70" stroke="#736B61" stroke-width=".8"/>
-            <circle cx="344" cy="70" r="1.5" fill="#736B61"/>
-            <text x="408" y="524">平座</text>
-            <path d="M 404 528 L 392 533" stroke="#736B61" stroke-width=".8"/>
-            <circle cx="392" cy="533" r="1.5" fill="#736B61"/>
+            <text x="396" y="50">塔刹 · 相轮</text>
+            <path d="M 392 54 L 342 60" stroke="#736B61" stroke-width=".8"/>
+            <circle cx="342" cy="60" r="1.5" fill="#736B61"/>
+            <text x="400" y="240">平座</text>
+            <path d="M 396 236 L 380 233" stroke="#736B61" stroke-width=".8"/>
+            <circle cx="380" cy="233" r="1.5" fill="#736B61"/>
+            <text x="104" y="596">副阶</text>
+            <path d="M 128 592 L 246 587" stroke="#736B61" stroke-width=".8"/>
+            <circle cx="246" cy="587" r="1.5" fill="#736B61"/>
             <text x="138" y="690">台基</text>
-            <path d="M 156 686 L 214 658" stroke="#736B61" stroke-width=".8"/>
-            <circle cx="214" cy="658" r="1.5" fill="#736B61"/>
+            <path d="M 156 686 L 214 656" stroke="#736B61" stroke-width=".8"/>
+            <circle cx="214" cy="656" r="1.5" fill="#736B61"/>
           </g>
 
           <!-- 朱红印章 -->
