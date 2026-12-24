@@ -111,7 +111,13 @@
       .brand p { display: none; }
       .stats span { height: 24px; padding: 0 9px; font-size: 11px; }
       .stats .chip-extra { display: none; }
-      .route-switch { max-width: calc(100vw - 24px); }
+      /* 轨迹条目多时允许换行（胶囊容器改为圆角矩形）；
+         width:max-content 破除绝对定位 shrink-to-fit 只剩半屏可用宽的问题 */
+      .route-switch {
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        flex-wrap: wrap; justify-content: center; border-radius: 22px;
+      }
       .route-switch button { padding: 8px 13px; font-size: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
