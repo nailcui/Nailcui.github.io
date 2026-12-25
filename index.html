@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F7F4EE">
+<meta name="theme-color" content="#FBF8F3">
 <meta name="description" content="nailcui 的个人站点：技术实践、历史探索与 AI 实验，收藏作品、随笔与长期的探索记录。">
 <title>nailcui · 个人造物所</title>
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><rect x="1" y="1" width="7" height="7" fill="%23477632"/><rect x="10" y="1" width="7" height="7" fill="%23578e3c"/><rect x="1" y="10" width="7" height="7" fill="%23578e3c"/><rect x="10" y="10" width="7" height="7" fill="%23C9DCAC"/></svg>'>
@@ -16,11 +16,11 @@
 -->
 <style>
   :root{
-    --bg:#F7F4EE;
+    --bg:#FBF8F3;
     --card:#FCFAF4;
     --card-line:#E3DCCC;
     --ink:#29241F;
-    --ink-2:#736B61;
+    --ink-2:#554F47;
     --ink-3:#989083;
     --green:#578e3c;
     --green-d:#477632;
@@ -48,19 +48,18 @@
   ::selection{background:rgba(87,142,60,.16)}
 
   .shell{position:relative; z-index:1}
-  .wrap{max-width:1320px; margin:0 auto;
+  .wrap{max-width:1410px; margin:0 auto;
     padding-left:max(32px,env(safe-area-inset-left,0px));
     padding-right:max(32px,env(safe-area-inset-right,0px));
   }
-  @media (max-width:720px){ .wrap{padding-left:20px; padding-right:20px} }
+  @media (max-width:720px){ .wrap{padding-left:max(16px,env(safe-area-inset-left)); padding-right:max(16px,env(safe-area-inset-right))} }
 
   /* ── 顶部导航 ─────────────────────── */
-  .site-nav{border-bottom:1px solid var(--hairline);
-    padding-top:calc(18px + env(safe-area-inset-top,0px));
+  .site-nav{padding-top:calc(2px + env(safe-area-inset-top,0px));
   }
   .site-nav .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:10px; padding-bottom:16px}
-  .brand{font-family:var(--serif); font-size:18px; font-weight:600; letter-spacing:.04em; display:flex; align-items:center; gap:11px}
-  .brand .logo{width:18px; height:18px; flex:none}
+  .brand{font-family:var(--serif); font-size:23px; font-weight:700; letter-spacing:.04em; display:flex; align-items:center; gap:11px}
+  .brand .logo{width:22px; height:22px; flex:none}
   .site-nav nav{display:flex; gap:32px}
   .site-nav nav a{
     font-family:var(--serif); font-size:15px; color:var(--ink-2); letter-spacing:.1em;
@@ -69,18 +68,20 @@
   }
   .site-nav nav a:hover{color:var(--green-d); border-bottom-color:var(--green)}
   @media (max-width:720px){
-    .site-nav .wrap{padding-top:6px; padding-bottom:13px}
+    .site-nav .wrap{padding-top:6px; padding-bottom:6px}
     .brand{font-size:17px}
     .site-nav nav{gap:22px}
     .site-nav nav a{font-size:14px}
   }
 
   /* ── 首屏 ─────────────────────────── */
-  .hero{padding:66px 0 72px}
-  .hero .wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,47%); gap:56px; align-items:center}
+  .hero{padding:0 0 18px}
+  .hero .wrap{display:grid; grid-template-columns:48% 52%; align-items:center}
+  .hero-copy{padding-left:4%}
+  .short-intro{display:none}
   h1{
     font-family:var(--serif); font-weight:600;
-    font-size:clamp(30px,3.7vw,46px); line-height:1.5; letter-spacing:.03em;
+    font-size:clamp(30px,3.7vw,52px); line-height:1.32; letter-spacing:.03em;
     margin:0 0 26px;
   }
   .hl{
@@ -88,31 +89,51 @@
     padding-bottom:12px;
   }
   .lede{color:var(--ink-2); font-size:15px; max-width:540px; margin:0}
-  .chips{display:flex; flex-wrap:wrap; gap:10px; margin-top:32px}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin-top:20px}
   .chip{
     display:inline-flex; align-items:center; gap:7px;
-    border:1px solid #DCD5C6; background:#FBF8F1; border-radius:999px;
-    padding:6px 15px; font-size:13.5px; color:var(--ink-2); letter-spacing:.04em;
+    background:#F0EEE6; border-radius:999px;
+    padding:4px 12px; font-size:13.5px; color:var(--ink-2); letter-spacing:.04em;
   }
   .chip svg{width:14px; height:14px; stroke:var(--green); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none}
-  .hero-art{margin:0; min-width:0}
-  .hero-art svg{display:block; width:100%; height:auto}
-  @media (max-width:960px){
-    .hero{padding:44px 0 56px}
-    .hero .wrap{grid-template-columns:1fr; gap:36px}
-    .hero-art{max-width:560px; margin:0 auto; width:100%}
+  .hero-art{margin:0; min-width:0; height:clamp(300px,28vw,398px)}
+  .hero-art svg{display:block; width:100%; height:100%}
+  @media (min-width:1081px){
+    .hero-art svg{overflow:visible}
+    .hero-art{padding-left:8%}
   }
-  @media (max-width:720px){
-    .hero{padding:34px 0 46px}
-    .chips{margin-top:26px; gap:8px}
-    .chip{padding:5px 12px; font-size:13px}
+  @media (max-width:1080px){
+    .chips{gap:6px}
+    .chip{font-size:12px; gap:4px; padding:4px 7px}
+  }
+  @media (max-width:800px){
+    .hero{overflow:hidden; padding:0}
+    .hero .wrap{position:relative; display:block; padding-block:24px 14px}
+    .hero-copy{position:relative; z-index:1; padding:0}
+    h1{font-size:clamp(24px,7vw,38px); margin-bottom:18px}
+    .hero .lede{display:none}
+    .short-intro{display:block; margin:0; color:var(--ink-2); font-size:14px; line-height:1.65}
+    /* 塔身中轴在原画 x=320，定位到屏幕右侧，让文字区的线稿渐隐 */
+    .hero-art{position:absolute; width:clamp(196px,54vw,236px); height:auto; top:0; left:80%; transform:translateX(-40.5%); clip-path:inset(0 35% 5% 0);
+      pointer-events:none; opacity:.78;
+      -webkit-mask-image:linear-gradient(90deg,transparent 7%,#000 38%);
+      mask-image:linear-gradient(90deg,transparent 7%,#000 38%)}
+    .hero-art svg{height:auto}
+    .chips{margin-top:24px; gap:clamp(4px,1.6vw,10px)}
+    .chip{font-size:clamp(11px,3vw,13px); padding:3px 1.6vw; letter-spacing:0}
+    .chip svg{width:1em; height:1em}
+  }
+  @media (max-width:360px){
+    .chip{padding-inline:4px; gap:2px}
+    .short-intro{font-size:13px}
   }
 
   /* ── 区块头：标题 / 副题 / 右侧动作 ── */
-  section{padding:52px 0}
-  .sec-head{display:flex; align-items:baseline; gap:16px; margin:0 0 30px}
+  section{padding:24px 0}
+  #works{padding-top:10px}
+  .sec-head{display:flex; align-items:baseline; gap:16px; margin:0 0 12px}
   .sec-head h2{
-    font-family:var(--serif); font-weight:600; font-size:22px; letter-spacing:.1em;
+    font-family:var(--serif); font-weight:600; font-size:28px; letter-spacing:.05em;
     margin:0; white-space:nowrap;
   }
   .sec-head .sep{color:var(--ink-3); font-size:16px}
@@ -132,9 +153,9 @@
   }
 
   /* ── 精选作品 ─────────────────────── */
-  .works{display:grid; grid-template-columns:repeat(3,1fr); gap:26px}
+  .works{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
   .work{
-    display:grid; grid-template-columns:118px minmax(0,1fr); gap:18px; align-items:start;
+    display:grid; grid-template-columns:36% minmax(0,1fr); gap:16px; align-items:center; position:relative;
     background:var(--card); border:1px solid var(--card-line); border-radius:10px;
     padding:16px;
     transition:transform .18s, border-color .18s, box-shadow .18s;
@@ -150,56 +171,51 @@
   .wm-paper{background:#F1EDE2}
   .work-cat{
     font-family:var(--serif); font-size:12px; color:var(--green-d);
-    letter-spacing:.26em; display:block;
+    display:block; background:var(--green-soft); width:fit-content; padding:0 4px; letter-spacing:.08em;
   }
   .work h3{font-family:var(--serif); font-size:17.5px; font-weight:600; letter-spacing:.05em; margin:7px 0 8px; line-height:1.4}
   .work h3 a{border-bottom:1px solid transparent; transition:color .18s, border-color .18s}
   .work h3 a:hover{color:var(--green-d); border-bottom-color:var(--green)}
-  .work p{font-size:13px; color:var(--ink-2); line-height:1.8; margin:0 0 12px}
-  .work .enter{
-    font-size:13px; color:var(--ink-2); letter-spacing:.1em;
-    transition:color .18s;
+  .work p{font-size:13px; color:var(--ink-2); line-height:1.8; margin:0}
+  .work h3 a::after{content:""; position:absolute; inset:0}
+  .work::before{content:"→"; pointer-events:none; position:absolute; top:0; right:0; text-align:right; padding:12px 16px; color:var(--green-d)}
+  @media (max-width:1050px){
+    .works{gap:10px}
+    .work{padding:10px; gap:10px; grid-template-columns:30% 1fr}
   }
-  .work .enter:hover{color:var(--green-d)}
-  @media (max-width:1120px){ .works{grid-template-columns:1fr 1fr; gap:20px} }
-  @media (max-width:720px){
-    .works{grid-template-columns:1fr; gap:16px}
-    .work{grid-template-columns:96px minmax(0,1fr); gap:15px; padding:13px}
-    .work h3{font-size:16px}
-    .work p{font-size:12.5px}
-  }
-
-  /* 更多作品：目录式列表 */
-  .more-list{margin-top:46px; border-top:1px solid var(--hairline)}
-  .more-list a{
-    display:grid; grid-template-columns:120px 96px minmax(0,1fr) auto; gap:18px; align-items:baseline;
-    padding:15px 2px; border-bottom:1px solid var(--hairline);
-    transition:background .15s;
-  }
-  .more-list a:hover{background:rgba(230,239,218,.45)}
-  .more-list .m-name{font-family:var(--serif); font-weight:600; font-size:16px; letter-spacing:.05em; transition:color .15s}
-  .more-list a:hover .m-name{color:var(--green-d)}
-  .more-list .m-cat{font-size:12px; color:var(--green-d); letter-spacing:.2em}
-  .more-list .m-desc{font-size:13.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .more-list .m-arr{color:var(--ink-3); font-size:14px}
-  @media (max-width:720px){
-    .more-list{margin-top:34px}
-    .more-list a{grid-template-columns:110px minmax(0,1fr) auto; gap:12px}
-    .more-list .m-cat, .more-list .m-desc{display:none}
-    .more-list .m-name{font-size:15px}
+  @media (max-width:800px){
+    section{padding:14px 0}
+    #works .sep,#works .sub{display:none}
+    .works{grid-template-columns:1fr; gap:8px}
+    .work{grid-template-columns:clamp(68px,20vw,90px) 1fr; gap:12px}
+    .work h3{font-size:16px; margin:0 0 4px}
+    .work-cat{float:right; margin-right:24px; font-size:11px}
+    .work::before{padding:1px 10px}
+    .work p{font-size:13px; line-height:1.55; clear:both}
   }
 
-  /* ── 在路上 + 最近随笔 ────────────── */
-  .duo .wrap{display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:64px; align-items:start}
+  .more-list{display:grid; grid-template-columns:repeat(5,1fr); margin-top:18px; border-block:1px solid var(--hairline)}
+  .more-list a{display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; font:600 15px var(--serif)}
+  .more-list a:hover,.m-arr{color:var(--green-d)}
+  .m-cat,.m-desc{display:none}
+  @media(max-width:800px){
+    .more-list{grid-template-columns:repeat(6,1fr); margin-top:12px}
+    .more-list a{grid-column:span 2; font-size:14px; gap:5px; min-height:44px}
+    .more-list a:nth-child(n+4){grid-column:span 3; border-top:1px solid var(--card-line)}
+  }
+
+  .duo .wrap{display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:36px; align-items:start}
+  .travel{display:grid; grid-template-columns:44% 1fr; column-gap:24px; align-items:center}
+  .travel .sec-head{margin:0}
   .travel-media{
-    margin:0 0 24px; border:1px solid var(--card-line); border-radius:10px;
+    grid-area:1/1/4/2; margin:0; border:1px solid var(--card-line); border-radius:10px;
     background:#F1EFE4; overflow:hidden; aspect-ratio:16/8.2;
     display:flex; align-items:center; justify-content:center;
   }
   .travel-media svg{display:block; width:100%; height:100%}
   .travel p{color:var(--ink-2); font-size:14.5px; max-width:520px; margin:0 0 18px}
   .link-green{
-    font-size:14px; color:var(--green-d); letter-spacing:.06em;
+    justify-self:start; font-size:14px; color:var(--green-d); letter-spacing:.06em;
     border-bottom:1px solid var(--green); padding-bottom:2px;
     transition:color .18s, border-color .18s;
   }
@@ -211,11 +227,19 @@
   .side-essays li:hover .e-title{color:var(--green-d)}
   .side-essays time{font-family:var(--serif); font-size:13px; color:var(--ink-3); letter-spacing:.05em; flex:none; margin-left:auto}
   @media (max-width:960px){
-    .duo .wrap{grid-template-columns:1fr; gap:48px}
+    .duo .wrap{grid-template-columns:1fr; gap:22px}
     .travel-media{aspect-ratio:16/9}
   }
+  @media(max-width:600px){
+    .travel{grid-template-columns:36% 1fr; column-gap:12px}
+    .travel-media{grid-area:2/1/4/2; aspect-ratio:1.2}
+    .travel .sec-head{grid-column:span 2; margin-bottom:8px}
+    .travel p{font-size:13px; line-height:1.65; margin-bottom:6px}
+    .side-essays .sec-head{margin:0}
+    footer{margin-top:0}
+  }
   @media (max-width:720px){
-    .side-essays li{padding:13px 2px; gap:12px}
+    .side-essays li{padding:9px 2px; gap:12px}
     .side-essays .e-title{font-size:14.5px}
     .side-essays time{font-size:12px}
   }
@@ -276,9 +300,10 @@
   <!-- ── 首屏 ────────────────────────── -->
   <section class="hero">
     <div class="wrap">
-      <div>
+      <div class="hero-copy">
         <h1>对世界保持好奇，<br><span class="hl">把想法变成现实。</span></h1>
-        <p class="lede">世界上还有许多未曾体验的事物，也有许多尚未被创造的东西。我想尽可能多地参与其中。</p>
+        <p class="lede">我是 nailcui，一名后端开发者。工作之余，我喜欢用新技术做小工具，也常去杭州周边的古镇走走，从老建筑里读一座城的历史。</p>
+        <p class="short-intro">我是 nailcui，一名后端开发者。<br>写代码，也爱探访古建筑。</p>
         <div class="chips">
           <span class="chip"><svg viewBox="0 0 14 14"><path d="M5 3.5 L1.5 7 L5 10.5 M9 3.5 L12.5 7 L9 10.5"/></svg>AI 实验</span>
           <span class="chip"><svg viewBox="0 0 14 14"><path d="M7 1.5 L12.5 4.5 V9.5 L7 12.5 L1.5 9.5 V4.5 Z M1.5 4.5 L7 7.5 L12.5 4.5 M7 7.5 V12.5"/></svg>独立开发</span>
@@ -310,8 +335,13 @@
           </defs>
 
           <!-- 绿色圆衬（唤出主体） -->
-          <circle cx="312" cy="210" r="115" fill="#E7EFDA"/>
+          <circle cx="232" cy="194" r="155" fill="#E7EFDA"/>
 
+          <g stroke="#635b50" stroke-width="1.4" opacity=".55" stroke-linejoin="round">
+            <path d="M-285 550 Q-242 543 -218 525 L-204 523 -155 492 Q-147 486 -133 491 L-89 466 -74 465 Q-58 443 -45 452 L-9 471 5 468 46 482 86 508 139 520"/>
+            <path d="M-237 560 L-188 537 -149 513 -129 507 -98 488 -78 484 -47 458 M-135 550 Q-91 530 -63 509 L-28 496 5 468 M-67 547 L-32 526 18 510 51 487 82 473 97 456 Q111 448 129 466 L148 471 185 498 220 507"/>
+            <path opacity=".6" d="M-198 568 Q-152 551 -129 530 L-102 523 -72 500 -44 490 -20 468 M-18 549 L34 522 78 497 97 471 108 464 128 481 159 494 M420 524 L459 511 482 513 523 488 544 492 569 504 587 501 645 523 706 532"/>
+          </g>
           <!-- 远山 / 地面 / 植物点景（淡淡的） -->
           <g stroke="#6b6156" opacity=".9">
             <path d="M 8 548 C 90 496 170 532 250 506" stroke-width="1.1" opacity=".2"/>
@@ -415,7 +445,7 @@
               <path d="M 274 265 L 274 302 M 366 265 L 366 302" stroke-width=".9" opacity=".5"/>
               <path d="M 269 270 L 371 270" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
               <path d="M 269 275 L 371 275" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
-              <path d="M 304 268 L 336 268 L 336 279 L 304 279 Z" fill="#F7F4EE" stroke-width="1"/>
+              <path d="M 304 268 L 336 268 L 336 279 L 304 279 Z" fill="#FBF8F3" stroke-width="1"/>
               <path d="M 313 271 L 313 276 M 327 271 L 327 276" stroke-width=".9" opacity=".6"/>
               <path d="M 311 302 L 311 286 C 311 281 329 281 329 281 L 329 302" stroke-width="1.2"/>
               <path d="M 320 283 L 320 302" stroke-width=".9" opacity=".6"/>
@@ -453,7 +483,7 @@
               <path d="M 272 434 L 272 530 M 368 434 L 368 530" stroke-width=".9" opacity=".5"/>
               <path d="M 266 439 L 374 439" stroke-width=".8" stroke-dasharray="2.5 4.5" opacity=".5"/>
               <path d="M 266 444 L 374 444" stroke-width=".8" stroke-dasharray="2.5 4.5" stroke-dashoffset="2" opacity=".38"/>
-              <path d="M 296 437 L 344 437 L 344 450 L 296 450 Z" fill="#F7F4EE" stroke-width="1"/>
+              <path d="M 296 437 L 344 437 L 344 450 L 296 450 Z" fill="#FBF8F3" stroke-width="1"/>
               <path d="M 312 441 L 312 446 M 328 441 L 328 446" stroke-width=".9" opacity=".6"/>
               <path d="M 282 448 L 298 448 L 298 470 L 282 470 Z M 286 448 L 286 470 M 290 448 L 290 470 M 294 448 L 294 470 M 282 459 L 298 459" stroke-width="1"/>
               <path d="M 342 448 L 358 448 L 358 470 L 342 470 Z M 346 448 L 346 470 M 350 448 L 350 470 M 354 448 L 354 470 M 342 459 L 358 459" stroke-width="1"/>
@@ -538,42 +568,42 @@
             </g>
             <text x="750" y="322" font-size="9.5" fill="#A0412E" opacity=".8" writing-mode="vertical-rl" letter-spacing="1">三跳</text>
             <text x="650" y="440" font-size="9.5" fill="#A0412E" opacity=".8" text-anchor="middle">柱径</text>
-            <g font-size="10.5" fill="#736B61" opacity=".85">
+            <g font-size="10.5" fill="#554F47" opacity=".85">
               <text x="574" y="168" font-size="11.5" letter-spacing="2">柱头铺作</text>
-              <path d="M 574 174 L 648 174" stroke="#736B61" stroke-width=".7" opacity=".35"/>
+              <path d="M 574 174 L 648 174" stroke="#554F47" stroke-width=".7" opacity=".35"/>
               <text x="668" y="250">撩檐枋</text>
-              <path d="M 672 253 L 650 268" stroke="#736B61" stroke-width=".8"/>
-              <circle cx="650" cy="268" r="1.5" fill="#736B61"/>
+              <path d="M 672 253 L 650 268" stroke="#554F47" stroke-width=".8"/>
+              <circle cx="650" cy="268" r="1.5" fill="#554F47"/>
               <text x="706" y="262">耍头</text>
-              <path d="M 704 259 L 700 264" stroke="#736B61" stroke-width=".8"/>
-              <circle cx="700" cy="264" r="1.5" fill="#736B61"/>
+              <path d="M 704 259 L 700 264" stroke="#554F47" stroke-width=".8"/>
+              <circle cx="700" cy="264" r="1.5" fill="#554F47"/>
               <text x="560" y="366">栌斗</text>
-              <path d="M 582 362 L 634 355" stroke="#736B61" stroke-width=".8"/>
-              <circle cx="634" cy="355" r="1.5" fill="#736B61"/>
+              <path d="M 582 362 L 634 355" stroke="#554F47" stroke-width=".8"/>
+              <circle cx="634" cy="355" r="1.5" fill="#554F47"/>
             </g>
           </g>
 
           <!-- 手稿批注（清晰层） -->
-          <g font-size="11" fill="#736B61" opacity=".85">
+          <g font-size="11" fill="#554F47" opacity=".85">
             <text x="396" y="50">塔刹 · 相轮</text>
-            <path d="M 392 54 L 342 60" stroke="#736B61" stroke-width=".8"/>
-            <circle cx="342" cy="60" r="1.5" fill="#736B61"/>
+            <path d="M 392 54 L 342 60" stroke="#554F47" stroke-width=".8"/>
+            <circle cx="342" cy="60" r="1.5" fill="#554F47"/>
             <text x="400" y="240">平座</text>
-            <path d="M 396 236 L 380 233" stroke="#736B61" stroke-width=".8"/>
-            <circle cx="380" cy="233" r="1.5" fill="#736B61"/>
+            <path d="M 396 236 L 380 233" stroke="#554F47" stroke-width=".8"/>
+            <circle cx="380" cy="233" r="1.5" fill="#554F47"/>
             <text x="104" y="596">副阶</text>
-            <path d="M 128 592 L 246 587" stroke="#736B61" stroke-width=".8"/>
-            <circle cx="246" cy="587" r="1.5" fill="#736B61"/>
+            <path d="M 128 592 L 246 587" stroke="#554F47" stroke-width=".8"/>
+            <circle cx="246" cy="587" r="1.5" fill="#554F47"/>
             <text x="138" y="690">台基</text>
-            <path d="M 156 686 L 214 656" stroke="#736B61" stroke-width=".8"/>
-            <circle cx="214" cy="656" r="1.5" fill="#736B61"/>
+            <path d="M 156 686 L 214 656" stroke="#554F47" stroke-width=".8"/>
+            <circle cx="214" cy="656" r="1.5" fill="#554F47"/>
           </g>
 
           <!-- 朱红印章 -->
           <g transform="rotate(-2 566 678)">
             <rect x="547" y="659" width="38" height="38" fill="#944C2B"/>
-            <text x="566" y="676" font-size="13" fill="#F7F4EE" text-anchor="middle" letter-spacing="1">造</text>
-            <text x="566" y="692" font-size="13" fill="#F7F4EE" text-anchor="middle" letter-spacing="1">物</text>
+            <text x="566" y="676" font-size="13" fill="#FBF8F3" text-anchor="middle" letter-spacing="1">造</text>
+            <text x="566" y="692" font-size="13" fill="#FBF8F3" text-anchor="middle" letter-spacing="1">物</text>
           </g>
         </svg>
       </figure>
@@ -610,8 +640,7 @@
           <div>
             <span class="work-cat">在地旅行</span>
             <h3><a href="./fog.html">世界迷雾</a></h3>
-            <p>去过的城市把地图上的迷雾一片片点亮：自绘底图、市域光效与行迹图层，走过的路都留在上面。</p>
-            <a class="enter" href="./fog.html">进入 →</a>
+            <p>在地图上点亮去过的城市，留下一路走过的足迹。</p>
           </div>
         </article>
 
@@ -631,8 +660,7 @@
           <div>
             <span class="work-cat">历史探索</span>
             <h3><a href="./track.html">行迹轨迹</a></h3>
-            <p>把比尔·波特书里的一站站排成长线路图：G318、黄河之旅、彩云之南，跟着文字去远行。</p>
-            <a class="enter" href="./track.html">进入 →</a>
+            <p>跟着比尔·波特和徐霞客的游记，在地图上重走旧路。</p>
           </div>
         </article>
 
@@ -656,8 +684,7 @@
           <div>
             <span class="work-cat">独立开发</span>
             <h3><a href="./tiles/">磁力片搭建</a></h3>
-            <p>亲子 3D 搭建教学：一步一片、自动吸附，从阳光小房子到呜呜小火车，跟着拼就能成。</p>
-            <a class="enter" href="./tiles/">进入 →</a>
+            <p>从小房子到小火车，跟着 3D 步骤和孩子一起搭。</p>
           </div>
         </article>
 
@@ -705,7 +732,7 @@
           <span class="sub">历史 · 城市 · 生活</span>
         </div>
         <div class="travel-media" role="img" aria-label="江南山水线稿：远山、石桥、小舟与水榭亭台">
-          <svg viewBox="0 0 520 270" fill="none" stroke="#6b6156" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="0 0 520 270" fill="none" stroke="#6b6156" preserveAspectRatio="xMidYMid slice">
           <g transform="translate(-14 10) scale(1.07)">
             <g opacity=".34" stroke-width="1.1">
               <path d="M 10 130 C 90 96 170 116 240 104 C 300 95 350 108 420 97 C 460 91 490 97 510 94"/>
