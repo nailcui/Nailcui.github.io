@@ -11,7 +11,7 @@
 <!--
   首页 · 编辑式排版（东方人文 × 极简，暖纸底 + 绿色品牌色）
   参考版式：首屏（标题 + 简介 + 方向标签 + 古建手稿）→ 精选作品卡片 →
-  在路上 + 最近随笔双栏 → 关于 → 页脚。
+  在路上 + 最近随笔双栏 → 页脚。
   内容与样式同页维护：修改文案时搜索对应注释区块即可；无脚本、零外部请求。
 -->
 <style>
@@ -244,12 +244,6 @@
     .side-essays time{font-size:12px}
   }
 
-  /* ── 关于 ─────────────────────────── */
-  .about{padding-bottom:26px}
-  .about .inner{max-width:680px}
-  .about p{color:var(--ink-2); font-size:14.5px; margin:0 0 1em}
-  .about .fine{color:var(--ink-3); font-size:12.5px}
-
   /* ── 页脚 ─────────────────────────── */
   footer{border-top:1px solid var(--hairline); margin-top:26px;
     padding:22px 0 calc(30px + env(safe-area-inset-bottom,0px));
@@ -290,7 +284,6 @@
     <nav aria-label="主导航">
       <a href="#works">作品</a>
       <a href="#essays">随笔</a>
-      <a href="#about">关于</a>
     </nav>
   </div>
 </header>
@@ -796,22 +789,6 @@
         </ol>
       </div>
 
-    </div>
-  </section>
-
-  <!-- ── 关于 ────────────────────────── -->
-  <section id="about" class="about">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>关于</h2>
-        <span class="sep">/</span>
-        <span class="sub">关于这个站点</span>
-      </div>
-      <div class="inner">
-        <p>我是 nailcui，一名后端开发者。这里是我长期营造的一小块自留地：放作品，也放想法 —— 写代码之余，关注历史与文化，做一些有趣的实验，慢慢把不确定的想法变成确定的东西。</p>
-        <p>整站为纯静态手工搭建：无框架、无构建工具、运行时零外部请求，浏览数据只保存在你自己的浏览器里。</p>
-        <p class="fine">页面中的地图均为示意图，仅供效果展示。</p>
-      </div>
     </div>
   </section>
 
