@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>甲骨文 · 一字一象 | nailcui</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1080px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:#fbf8f3;color:#302c24;font:16px/1.8 "Songti SC","Noto Serif SC",serif}
+header,nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:18px 0;border-bottom:1px solid #dcd6c9}
+a,button{color:#446c32;text-decoration:none;font:inherit;cursor:pointer}
+a:hover{text-decoration:underline}
+button{background:transparent;border:1px solid #dad4c6;border-radius:6px;min-height:44px;padding:0 16px}
+button:hover{border-color:#527942}
+button[aria-pressed=true],.primary{background:#426936;color:white;border-color:#426936}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:.06em;line-height:1.35;margin:32px 0 10px}
+h1 span{display:inline-block;font:16px/1.4 serif;color:#96482e;border:1px solid;padding:3px 6px;vertical-align:middle}
+p,footer{color:#60594d}
+main{margin:26px 0 42px;display:grid;grid-template-columns:41% 1fr;gap:4%;align-items:center}
+figure{margin:0;position:relative;background:radial-gradient(ellipse at 38% 30%,#42463a,#20241f);color:#f4e6c9;border-radius:10px;overflow:hidden;display:grid;place-items:center;min-height:420px}
+figure svg{width:60%;max-height:270px}
+figure:after{content:"";position:absolute;inset:0;opacity:.31;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><filter id="n"><feTurbulence baseFrequency=".48" numOctaves="4"/></filter><path filter="url(%23n)" d="M0 0h200v200H0z"/></svg>')}
+figcaption,small{position:absolute;font-size:14px;letter-spacing:.14em}
+figcaption{bottom:16px}
+small{left:18px;top:12px}
+h2{font-size:26px}
+#info{min-height:148px;padding:16px 0}
+#info b{font-size:32px;margin-right:14px}
+#info p{margin-top:6px}
+#choices{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}
+#choices button{font-size:21px;padding:0}
+#choices.quiz{grid-template-columns:repeat(4,1fr)}
+section{border-top:1px solid #dcd6c9;padding:26px 0}
+.readings{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:18px}
+article{border-left:2px solid #b1bf9a;padding-left:18px}
+article b{font-size:22px}
+article p{margin:6px 0}
+em{font-style:normal;color:#914229}
+footer{font-size:14px;flex-wrap:wrap;border-top:1px solid #dcd6c9;padding-top:18px}
+@media(max-width:730px){
+body{font-size:15px}
+header{padding:10px 0}
+h1{margin:16px 0 6px}
+main{grid-template-columns:1fr;gap:14px;margin:16px 0 24px}
+figure{min-height:0;height:clamp(165px,25vh,240px)}
+figure svg{height:76%}
+figcaption{writing-mode:vertical-rl;right:12px;bottom:12px}
+small{left:10px;top:8px}
+button{padding:0 10px}
+#info{padding:8px 0;min-height:132px}
+#info b{font-size:26px}
+#choices{gap:5px;margin-bottom:12px}
+.readings{grid-template-columns:1fr}
+}
+</style>
+<header><a href="./index.html">← nailcui</a><nav><a href="#study">识字</a><a href="#read">读卜辞</a></nav></header>
+<h1>甲骨文 <span>一字一象</span></h1>
+<p>三千多年前，商人把占卜的事刻在龟甲和兽骨上。先看刀刻的线条，再读他们眼里的日月山川。</p>
+<main id="study">
+<figure aria-label="甲骨文字形示意"><small id="count"></small>
+<svg viewBox="0 0 100 100" aria-hidden="true"><path id="glyph" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<figcaption>商 · 字形示意</figcaption></figure>
+<div>
+<div class="bar"><h2 id="mode">看形识字</h2><button id="toggle">猜一猜 →</button></div>
+<div id="info" aria-live="polite"></div>
+<div id="choices"></div>
+<div class="bar"><button id="prev">← 上一字</button><a id="source" href="#">查字形 ↗</a><button class="primary" id="next">下一字 →</button></div>
+</div>
+</main>
+<section id="read">
+<h2>读卜辞 · 商人的一天</h2>
+<p>以下三段分别出自不同甲骨，按今字简写，标点为后加。点绿色字可回看字形。</p>
+<div class="readings">
+<article><b>王其省<a href="#study">田</a>。</b><p>王是否要去巡视田地？这里的「省」读 xǐng，意思是察看。</p>《合集》28628</article>
+<article><b>壬戌有<a href="#study">雨</a>。</b><p>壬戌这天下了雨。前两个字是干支纪日，记下了这场雨的日期。</p>《合集》20397</article>
+<article><b>之夕，<a href="#study">月</a>有食。</b><p>这一晚发生了月食。把「月」换成「日」，你能读懂「日有食」吗？</p>《合集》11483 正</article>
+</div>
+</section>
+<footer><p>字形为手绘教学示意，同一字有多种写法。释义及《甲骨文合集》节选参考<br><a href="https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/">香港中文大学《汉语多功能字库》 ↗</a></p><a href="./index.html">返回首页 ↑</a></footer>
+<script>
+const words=[
+ ['日','rì','外圈画太阳，中心添一点，便能和空心的轮廓区分开。刻出圆弧不容易，有的太阳也就有了棱角。','M28 18L65 16 80 35 78 68 65 84 30 82 19 63 20 35Z M46 50L55 49'],
+ ['月','yuè','沿着外边的弧线看，像一弯缺月。月亮盈亏有周期，月也就成了计算时间的单位。','M30 10Q105 47 29 90Q61 50 30 10Z M48 48L61 48'],
+ ['雨','yǔ','上方一横表示天空，下面的短线是落下的雨滴。不同写法里，雨滴的数量也会变。','M12 23L87 21 M24 24L21 43 M51 22L49 46 M77 22L74 42 M23 60L20 75 M50 62L48 81 M75 59L72 75'],
+ ['山','shān','三个山峰并排立在平底上。早期的「山」和「火」很像，读的时候还要看前后文。','M10 72L24 36 34 72 51 14 66 72 80 34 91 72Z'],
+ ['水','shuǐ','中间是曲折的水流，两旁是飞溅的水滴。把它横过来看，像不像一条河？','M58 9Q34 32 51 51T41 92 M26 21L18 40 M28 60L22 79 M80 18L73 36 M83 54L72 77'],
+ ['木','mù','中间的长线是树干，往上分出树枝，向下伸出树根。上下两组斜线恰好相对。','M50 9L48 91 M18 19L50 41 81 16 M17 83L49 61 82 83'],
+ ['田','tián','一块地被纵横的田埂分开。「田」在卜辞中还可以指田猎，字义要结合句子来看。','M16 19L83 17 85 82 15 84Z M49 19L51 82 M16 51L84 49'],
+ ['人','rén','从侧面看一个站立的人。上身微微前倾，手臂朝前下方伸出。试着和「大」对照。','M56 10L41 39 57 85 73 88 M44 34L21 65'],
+ ['大','dà','换个角度，从正面看人。两臂向左右伸出，双腿分开站立。','M50 9L49 54 21 89 M49 54L79 88 M11 44L49 31 89 42'],
+ ['小','xiǎo','三道小刻痕，有人理解成细小的颗粒，也有学者认为与沙粒有关。','M22 43L18 61 M50 30L48 68 M75 40L82 60'],
+ ['口','kǒu','轮廓像张开的嘴，上宽下窄。卜辞里的「疾口」说的是口部生病。','M12 30L88 28 73 70 28 72Z'],
+ ['目','mù','先看眼眶，再找中间的瞳孔。把这只横着的眼睛竖起来，就更接近今天的「目」了。','M7 51Q46 6 93 49Q52 94 7 51Z M49 29Q27 52 50 71Q72 48 49 29Z']
+];
+const el=id=>document.getElementById(id);
+let index=0,quiz=false,round=0,score=0,order=[],answered=false;
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function explain(label=''){
+ const [word,sound,note]=words[index];
+ el('info').innerHTML='<b>'+word+'</b>'+sound+'　<em>'+label+'</em><p>'+note+'</p>';
+ el('source').href='https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word='+encodeURIComponent(word);
+ el('source').hidden=false;
+}
+function show(){
+ answered=false;
+ const ids=words.map((_,i)=>i);
+ el('glyph').setAttribute('d',words[index][3]);
+ el('mode').textContent=quiz?'猜字 · '+score+' 分':'看形识字';
+ el('toggle').textContent=quiz?'返回识字':'猜一猜 →';
+ el('count').textContent=String((quiz?round:index)+1).padStart(2,'0')+' / '+words.length;
+ el('prev').hidden=el('source').hidden=el('next').hidden=quiz;
+ el('next').textContent='下一字 →';
+ if(quiz) el('info').textContent='观察刻线，选出对应的汉字。每题 1 分。';
+ else explain();
+ const choices=el('choices');
+ choices.className=quiz?'quiz':'';
+ choices.replaceChildren();
+ const options=quiz?shuffle([index,...shuffle(ids.filter(i=>i!==index)).slice(0,3)]):ids;
+ for(const i of options){
+  const btn=document.createElement('button');
+  btn.textContent=words[i][0];
+  if(!quiz) btn.setAttribute('aria-pressed',i===index);
+  btn.onclick=()=>{
+   if(!quiz){
+    index=i;show();el('choices').children[i].focus({preventScroll:true});return;
+   }
+   if(answered)return;
+   answered=true;
+   if(i===index)score++;
+   for(const b of choices.children){
+    b.disabled=true;
+    b.setAttribute('aria-pressed',b.textContent===words[index][0]);
+   }
+   explain(i===index?'答对了':'你选了「'+words[i][0]+'」');
+   const last=round===words.length-1;
+   el('mode').textContent=last?'答对 '+score+' / '+words.length:'猜字 · '+score+' 分';
+   el('next').hidden=false;
+   el('next').textContent=last?'再来一轮':'下一题 →';
+   el('next').focus({preventScroll:true});
+  };
+  choices.append(btn);
+ }
+}
+function start(){
+ round=score=0;
+ order=shuffle(words.map((_,i)=>i));
+ index=order[0];show();
+}
+el('toggle').onclick=()=>{quiz=!quiz;quiz?start():show()};
+el('prev').onclick=()=>{index=(index+words.length-1)%words.length;show()};
+el('next').onclick=()=>{
+ if(!quiz)index=(index+1)%words.length;
+ else if(++round===words.length)return start();
+ else index=order[round];
+ show();
+};
+document.querySelectorAll('article a').forEach(a=>a.onclick=()=>{
+ quiz=false;index=words.findIndex(w=>w[0]===a.textContent);show();
+});
+show();
+</script>
+</html>

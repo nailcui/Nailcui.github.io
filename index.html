@@ -70,7 +70,7 @@
   @media (max-width:720px){
     .site-nav .wrap{padding-top:6px; padding-bottom:6px}
     .brand{font-size:17px}
-    .site-nav nav{gap:22px}
+    .site-nav nav{gap:clamp(12px,4vw,22px)}
     .site-nav nav a{font-size:14px}
   }
 
@@ -283,6 +283,7 @@
     </a>
     <nav aria-label="主导航">
       <a href="#works">作品</a>
+      <a href="./oracle.html" style="color:var(--green-d);font-weight:600">甲骨文</a>
       <a href="#essays">随笔</a>
     </nav>
   </div>
