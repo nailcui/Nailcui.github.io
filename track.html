@@ -681,6 +681,9 @@
       scheduleRedraw();
     }
 
+    // 调试句柄（无副作用）：坐标换算与轨迹数据暴露给自动化测试
+    window.__track = { cssXY: cssXY, canvasXY: canvasXY, routes: ROUTES, view: view };
+
     init();
   })();
   </script>
