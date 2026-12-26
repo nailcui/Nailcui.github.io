@@ -153,9 +153,9 @@
   }
 
   /* ── 精选作品 ─────────────────────── */
-  .works{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .works{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
   .work{
-    display:grid; grid-template-columns:36% minmax(0,1fr); gap:16px; align-items:center; position:relative;
+    display:grid; grid-template-columns:104px minmax(0,1fr); gap:16px; align-items:center; position:relative;
     background:var(--card); border:1px solid var(--card-line); border-radius:10px;
     padding:16px;
     transition:transform .18s, border-color .18s, box-shadow .18s;
@@ -181,27 +181,32 @@
   .work::before{content:"→"; pointer-events:none; position:absolute; top:0; right:0; text-align:right; padding:12px 16px; color:var(--green-d)}
   @media (max-width:1050px){
     .works{gap:10px}
-    .work{padding:10px; gap:10px; grid-template-columns:30% 1fr}
+    .work{padding:10px; gap:10px; grid-template-columns:88px 1fr}
   }
   @media (max-width:800px){
     section{padding:14px 0}
     #works .sep,#works .sub{display:none}
-    .works{grid-template-columns:1fr; gap:8px}
-    .work{grid-template-columns:clamp(68px,20vw,90px) 1fr; gap:12px}
-    .work h3{font-size:16px; margin:0 0 4px}
-    .work-cat{float:right; margin-right:24px; font-size:11px}
-    .work::before{padding:1px 10px}
-    .work p{font-size:13px; line-height:1.55; clear:both}
+    .works{gap:8px}
+    .work{grid-template-columns:64px minmax(0,1fr)}
+    .work h3{font-size:16px; margin:3px 0}
+    .work-cat{font-size:11px}
+    .work::before{padding:4px 10px}
+    .work p{font-size:13px; line-height:1.55}
+  }
+  @media (max-width:640px){
+    .work{grid-template-columns:clamp(40px,13vw,68px) minmax(0,1fr); padding:clamp(6px,2.2vw,12px); gap:2vw}
+    .work h3{font-size:clamp(14px,4vw,17px); letter-spacing:0; margin:4px 0 0}
+    .work p,.work::before{display:none}
   }
 
-  .more-list{display:grid; grid-template-columns:repeat(5,1fr); margin-top:18px; border-block:1px solid var(--hairline)}
+  .more-list{display:grid; grid-template-columns:repeat(4,1fr); margin-top:18px; border-block:1px solid var(--hairline)}
   .more-list a{display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; font:600 15px var(--serif)}
   .more-list a:hover,.m-arr{color:var(--green-d)}
   .m-cat,.m-desc{display:none}
   @media(max-width:800px){
-    .more-list{grid-template-columns:repeat(6,1fr); margin-top:12px}
-    .more-list a{grid-column:span 2; font-size:14px; gap:5px; min-height:44px}
-    .more-list a:nth-child(n+4){grid-column:span 3; border-top:1px solid var(--card-line)}
+    .more-list{grid-template-columns:repeat(2,1fr); margin-top:12px}
+    .more-list a{font-size:14px; gap:5px; min-height:44px}
+    .more-list a:nth-child(n+3){ border-top:1px solid var(--card-line)}
   }
 
   .duo .wrap{display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:36px; align-items:start}
@@ -682,15 +687,49 @@
           </div>
         </article>
 
+
+        <article class="work">
+          <div class="work-media" style="background:#383a32" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <path stroke="#eddfbd" stroke-width="3" d="M15 23L38 21 44 32 42 48 18 50 12 39Z M25 35H31 M63 14Q97 33 62 51Q75 34 63 14Z M69 33H76 M17 79L32 62 42 79 53 54 65 79 76 64 85 79Z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="work-cat">历史探索</span>
+            <h3><a href="./oracle.html">甲骨文</a></h3>
+            <p>看字形猜汉字，读一读商人刻在龟甲和兽骨上的卜辞。</p>
+          </div>
+        </article>
+
+        <article class="work">
+          <div class="work-media" style="background:#e0eeeb" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <g stroke="#397780" stroke-width="2"><path stroke-width="4" d="M25 0Q27 25 48 34T54 61Q39 76 70 100"/><path d="M0 38L26 52 44 50 56 58 M8 77L27 65 49 70 M96 14L71 26 58 45 M100 58L81 55 54 67 M43 27L54 13 53 0 M15 27L22 50 M69 29L72 5 M79 56L89 42 M34 66L23 84 22 100 M57 87L84 74 100 76"/></g>
+            </svg>
+          </div>
+          <div>
+            <span class="work-cat">地理探索</span>
+            <h3><a href="./rivers.html">河流流域</a></h3>
+            <p>沿着河道探索中国十大流域，放大地图，看看支流在哪里汇合。</p>
+          </div>
+        </article>
+
+        <article class="work">
+          <div class="work-media" style="background:#f2e6d4" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <path stroke="#654e39" stroke-width="4" d="M32 27H68Q80 27 85 57L88 72Q86 86 73 74L62 61H38L27 74Q14 86 12 72L15 57Q20 27 32 27Z M24 45H42 M33 36V54"/><circle fill="#944c2b" cx="71" cy="40" r="5"/><circle fill="#578e3c" cx="59" cy="50" r="5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="work-cat">休闲益智</span>
+            <h3><a href="./games/">小游戏</a></h3>
+            <p>玩一局 2048、贪吃蛇或记忆翻牌，也可以动手造座桥。</p>
+          </div>
+        </article>
       </div>
 
       <!-- 更多作品（其余模块目录） -->
       <div class="more-list" id="more">
-        <a href="./rivers.html">
-          <span class="m-name">河流流域</span><span class="m-cat">历史探索</span>
-          <span class="m-desc">中国水系图：十大流域分色，放大后是密密麻麻的小支流。</span>
-          <span class="m-arr">→</span>
-        </a>
         <a href="./tools/">
           <span class="m-name">在线工具</span><span class="m-cat">独立开发</span>
           <span class="m-desc">JSON 格式化、文本对比、正则测试、白板速记，数据不出浏览器。</span>
