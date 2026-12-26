@@ -5,28 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0e12">
-<meta name="description" content="3D 挖掘机 V2 —— 高精度半写实履带挖掘机，手写 WebGL，机械结构联动，零外部资源。">
-<title>3D 挖掘机 V2 · Nailcui</title>
+<meta name="description" content="3D 挖掘机 —— 高精度半写实履带挖掘机，手写 WebGL，机械结构联动，零外部资源。">
+<title>3D 挖掘机 · Nailcui</title>
 <link rel="stylesheet" href="./vehicle.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
-<script src="./vehicle3d2.js"></script>
+<script src="./vehicle3d.js"></script>
 <script>
 (function () {
 'use strict';
-var V = V3D2, PI = V.PI, rad = V.rad, clamp = V.clamp, lerp = V.lerp, nearAng = V.nearAng;
+var V = V3D, PI = V.PI, rad = V.rad, clamp = V.clamp, lerp = V.lerp, nearAng = V.nearAng;
 var T = V.T, S = V.S, RX = V.RX, RY = V.RY, RZ = V.RZ;
 var m4chain = V.m4chain, m4mul = V.m4mul, m4ident = V.m4ident, pt = V.pt;
 
 /* ---------------- 演示状态 ---------------- */
 var demo = { on: false, i: 0, t: 0, done: 0, steps: [], loopFrom: 1 };
 
-var app = V3D2.createApp({
+var app = V3D.createApp({
   title: '3D 挖掘机',
-  badge: 'HE336 · V2',
+  badge: 'HE336',
   badgeSub: 'HIGH-FIDELITY BUILD',
-  v1link: './excavator.html',
   hint: '拖拽旋转 · 滚轮缩放 · WASD 驾驶 · Q/E 回转 · R/F 动臂 · T/G 斗杆 · Z/X 铲斗',
   buttons: [
     { id: 'demo', label: '自动演示', onClick: function () { demo.on ? stopDemo() : startDemo(); } },
@@ -58,14 +57,15 @@ var app = V3D2.createApp({
     '<h4>其 他</h4>' +
     '<p><b>空格</b> 全部停止 · <b>⏎</b> 自动挖掘演示 · <b>H</b> 本说明</p>' +
     '<h4>触 屏</h4><p>单指拖拽旋转 · 双指缩放 · 底部按钮操控（按住持续动作）</p>',
-  cam: { yaw: 0.66, pitch: 0.235, dist: 13.4, ty: 2.35 },
+  rocks: [], cones: [], crates: [], hills: [],
+  cam: { yaw: 0.69, pitch: 0.26, dist: 12.1, ty: 2.55 },
   mound: { x: 7.6, z: -3.0, r: 2.5, h: 1.7 },
-  dirt: 0x7a6c55,
-  followTarget: function () { return [sim.x, sim.z]; },
+  followTarget: function () { return [sim.x + 2.15 * Math.cos(sim.h + sim.J.swing), sim.z - 2.15 * Math.sin(sim.h + sim.J.swing)]; },
   shadowCenter: function () { return [sim.x, 1.5, sim.z]; },
   shadowHalf: 13,
   extraKeys: { KeyQ: 'sl', KeyE: 'sr', KeyR: 'bu', KeyF: 'bd', KeyT: 'ai', KeyG: 'ao', KeyZ: 'bc', KeyX: 'bo' },
   manualExtra: ['sl', 'sr', 'bu', 'bd', 'ai', 'ao', 'bc', 'bo'],
+  onManual: stopDemo,
   onStop: function () {
     stopDemo();
     sim.v = 0; sim.w = 0; sim.tv = 0; sim.tw = 0;
@@ -155,7 +155,7 @@ function drawOneFactory(prog, depth) {
 
 /* ---------------- 机器状态 ---------------- */
 var SPAWN = { x: 0, z: 2.6, h: 0.48 };
-var PARK = { boom: rad(9), arm: rad(123), bucket: rad(77) };
+var PARK = { boom: rad(12), arm: rad(-116), bucket: rad(104) };
 var sim = {
   x: SPAWN.x, z: SPAWN.z, h: SPAWN.h,
   v: 0, w: 0, tv: 0, tw: 0,
@@ -259,7 +259,7 @@ function pinX(g, x, y, z, r, len, seg) {
   gp.box(T(0, 0.86, 0), 0.72, 0.30, 0.62);
   gd.box(T(0, 0.36, 0), 1.35, 0.05, 0.92);
   /* 回转齿圈座（内齿圈，随上车转动）——底座 */
-  gd.cyl(T(0, 1.00, 0), 0.80, 0.86, 0.10, 22, true);
+  gd.cyl(T(0, 1.10, 0), 0.80, 0.86, 0.19, 22, true);
   chassis.add(gl, gp, M_PAINT2);
   chassis.add(gl, gd, M_CHAR);
 })();
@@ -286,9 +286,6 @@ function pinX(g, x, y, z, r, len, seg) {
   var gy = new V.Geo();   /* 工程漆 */
   var gd = new V.Geo();   /* 深色结构件 */
   var gs = new V.Geo();   /* 钢件 */
-  var gg = new V.Geo();   /* 玻璃 */
-  var gi = new V.Geo();   /* 内饰 */
-  var ge = new V.Geo();   /* 发光件 */
   var gdec = new V.Geo(); /* 贴纸 quads（uv 朝外） */
 
   /* ---- 主平台：甲板 + 侧裙 ---- */
@@ -363,56 +360,6 @@ function pinX(g, x, y, z, r, len, seg) {
   rail([[-0.35, 0.68, 1.02], [-0.35, 0.70, 1.02]]);
   rail([[-1.25, 0.60, 1.02], [-1.25, 0.70, 1.02]]);
 
-  /* ---- 驾驶室（x 0.36..1.46, z 0.38..1.38）----
-     柱 / 顶 / 下围板 / 分块玻璃 / 门缝把手 / 雨刷 / 后视镜 / 空调 / 警灯 / 灯 */
-  gy.box(T(0.91, 0.29, 0.88), 0.55, 0.05, 0.50);
-  [[1.44, 0.36], [1.44, 1.36], [0.38, 0.36], [0.38, 1.36]].forEach(function (pc) {
-    gy.box(T(pc[0], 0.66, pc[1]), 0.065, 0.62, 0.065);
-  });
-  gy.box(T(1.44, 0.415, 0.88), 0.045, 0.21, 0.46);
-  gy.box(T(0.38, 0.415, 0.88), 0.045, 0.21, 0.46);
-  gy.box(T(0.91, 0.415, 0.385), 0.46, 0.21, 0.04);
-  gy.box(T(0.91, 0.415, 1.375), 0.46, 0.21, 0.04);
-  gy.rbox(T(0.91, 1.015, 0.88), 0.60, 0.055, 0.56, 0.035, 3);
-  gy.box(T(1.28, 0.985, 0.88), 0.16, 0.02, 0.50);
-  /* 玻璃：前倾前挡 / 侧窗 / 后窗 */
-  gg.box(m4chain(T(1.437, 0.735, 0.88), RZ(rad(-9))), 0.014, 0.335, 0.50);
-  gg.box(m4chain(T(1.40, 0.50, 0.88), RZ(rad(-26))), 0.012, 0.10, 0.44);
-  gg.box(T(0.91, 0.735, 1.372), 0.46, 0.32, 0.012);
-  gg.box(T(0.91, 0.735, 0.388), 0.46, 0.32, 0.012);
-  gg.box(T(0.383, 0.735, 0.88), 0.012, 0.32, 0.46);
-  /* 门（z+ 侧）：门缝框线 + 把手 + 门锁 */
-  gd.box(T(0.91, 0.735, 1.385), 0.50, 0.34, 0.006);
-  gd.box(T(1.19, 0.62, 1.393), 0.11, 0.026, 0.016);
-  gd.box(T(1.235, 0.50, 1.393), 0.03, 0.06, 0.016);
-  /* 雨刷（前挡） */
-  gd.cyl(m4chain(T(1.475, 0.90, 0.62), RZ(rad(-9))), 0.008, 0.008, 0.05, 5, true);
-  gd.box(m4chain(T(1.462, 0.76, 0.62), RZ(rad(-9))), 0.010, 0.30, 0.016);
-  gd.box(m4chain(T(1.462, 0.76, 1.14), RZ(rad(-9))), 0.010, 0.30, 0.016);
-  /* 后视镜 ×2 */
-  [1, -1].forEach(function (sg) {
-    gd.tube(m4ident(), [[1.30, 0.93, 0.88 + sg * 0.50], [1.30, 0.86, 0.88 + sg * 0.615]], 0.011, 5);
-    gd.box(m4chain(T(1.30, 0.85, 0.88 + sg * 0.65)), 0.085, 0.13, 0.012);
-  });
-  /* 顶置空调 + 警示灯 + 前工作灯 ×2 */
-  gy.box(T(0.62, 1.075, 0.98), 0.34, 0.085, 0.30);
-  gd.cyl(m4chain(T(0.62, 1.12, 0.98), RX(PI / 2)), 0.115, 0.115, 0.02, 12, true);
-  gd.cyl(T(1.30, 1.10, 0.44), 0.045, 0.05, 0.09, 10, true);
-  ge.cyl(T(1.30, 1.155, 0.44), 0.042, 0.046, 0.045, 10, true);
-  [0.66, 1.10].forEach(function (lz) {
-    gy.box(T(1.36, 1.045, lz), 0.055, 0.05, 0.075);
-  });
-  /* 内饰：座椅 / 双先导手柄 / 控制台 */
-  gi.box(T(0.66, 0.40, 1.06), 0.20, 0.055, 0.21);
-  gi.box(m4chain(T(0.585, 0.55, 1.06), RZ(rad(-12))), 0.055, 0.30, 0.19);
-  gi.box(m4chain(T(0.565, 0.72, 1.06), RZ(rad(-8))), 0.05, 0.09, 0.13);
-  [0.80, 1.24].forEach(function (jz) {
-    gi.box(T(0.70, 0.42, jz), 0.11, 0.16, 0.15);
-    gi.cyl(T(0.755, 0.53, jz), 0.013, 0.013, 0.09, 6, true);
-    gi.sphere(T(0.755, 0.585, jz), 0.030, 8, 6);
-  });
-  gi.box(T(0.91, 0.335, 0.88), 0.52, 0.02, 0.46);
-
   /* ---- 登车踏步（三级 + 抓手） ---- */
   [[-0.30, 0.235], [-0.62, -0.02], [-0.94, -0.27]].forEach(function (sp) {
     gd.box(T(sp[0], sp[1], 1.32), 0.26, 0.024, 0.17);
@@ -458,19 +405,73 @@ function pinX(g, x, y, z, r, len, seg) {
   upper.add(gl, gy, M_PAINT);
   upper.add(gl, gd, M_CHAR);
   upper.add(gl, gs, M_STEEL);
-  upper.add(gl, gi, M_SEAT);
-  upper.addGlass(gl, gg, M_GLASS);
-  upper.add(gl, ge, M_BEACON);
   upper.addDecal(gl, gdec, M_LABEL);
 })();
 
-/* 发光工作灯单独材质（add 两次不同材质） */
 (function () {
-  var ge = new V.Geo();
+  var cab = new V.Node(upper, m4chain(T(-.51,-.19,.09), S(1.32,1.85,1)));
+  var gy = new V.Geo(), gd = new V.Geo(), gi = new V.Geo();
+  var gg = new V.Geo(), ge = new V.Geo();
+  /* ---- 驾驶室（x 0.36..1.46, z 0.38..1.38）----
+     柱 / 顶 / 下围板 / 分块玻璃 / 门缝把手 / 雨刷 / 后视镜 / 空调 / 警灯 / 灯 */
+  gy.box(T(0.91, 0.29, 0.88), 0.55, 0.05, 0.50);
+  [[1.44, 0.36], [1.44, 1.36], [0.38, 0.36], [0.38, 1.36]].forEach(function (pc) {
+    gd.box(T(pc[0], .65, pc[1]), .045, .34, .045);
+  });
+  gy.box(T(1.44, 0.36, 0.88), 0.045, 0.095, 0.46);
+  gy.box(T(0.38, 0.36, 0.88), 0.045, 0.095, 0.46);
+  gy.box(T(0.91, 0.36, 0.385), 0.46, 0.095, 0.04);
+  gy.box(T(0.91, 0.36, 1.375), 0.46, 0.095, 0.04);
+  gy.rbox(T(0.91, 1.015, 0.88), 0.60, 0.055, 0.56, 0.035, 3);
+  gy.box(T(1.28, 0.985, 0.88), 0.16, 0.02, 0.50);
+  /* 玻璃：前倾前挡 / 侧窗 / 后窗 */
+  gg.box(m4chain(T(1.437, 0.735, 0.88), RZ(rad(-9))), 0.014, 0.335, 0.50);
+  gg.box(m4chain(T(1.40, 0.50, 0.88), RZ(rad(-26))), 0.012, 0.10, 0.44);
+  gg.box(T(0.91, 0.735, 1.372), 0.46, 0.32, 0.012);
+  gg.box(T(0.91, 0.735, 0.388), 0.46, 0.32, 0.012);
+  gg.box(T(0.383, 0.735, 0.88), 0.012, 0.32, 0.46);
+  /* 门（z+ 侧）：门缝框线 + 把手 + 门锁 */
+  gd.box(T(0.91, 0.46, 1.385), 0.50, 0.015, 0.006);
+  gd.box(T(1.19, 0.62, 1.393), 0.11, 0.026, 0.016);
+  gd.box(T(1.235, 0.50, 1.393), 0.03, 0.06, 0.016);
+  /* 雨刷（前挡） */
+  gd.cyl(m4chain(T(1.475, 0.90, 0.62), RZ(rad(-9))), 0.008, 0.008, 0.05, 5, true);
+  gd.box(m4chain(T(1.462, 0.76, 0.62), RZ(rad(-9))), 0.010, 0.30, 0.016);
+  gd.box(m4chain(T(1.462, 0.76, 1.14), RZ(rad(-9))), 0.010, 0.30, 0.016);
+  /* 后视镜 ×2 */
+  [1, -1].forEach(function (sg) {
+    gd.tube(m4ident(), [[1.30, 0.93, 0.88 + sg * 0.50], [1.30, 0.86, 0.88 + sg * 0.615]], 0.011, 5);
+    gd.box(m4chain(T(1.30, 0.85, 0.88 + sg * 0.65)), 0.085, 0.13, 0.012);
+  });
+  /* 顶置空调 + 警示灯 + 前工作灯 ×2 */
+  gy.box(T(0.62, 1.075, 0.98), 0.34, 0.085, 0.30);
+  gd.cyl(m4chain(T(0.62, 1.12, 0.98), RX(PI / 2)), 0.115, 0.115, 0.02, 12, true);
+  gd.cyl(T(1.30, 1.10, 0.44), 0.045, 0.05, 0.09, 10, true);
+  ge.cyl(T(1.30, 1.155, 0.44), 0.042, 0.046, 0.045, 10, true);
+  [0.66, 1.10].forEach(function (lz) {
+    gy.box(T(1.36, 1.045, lz), 0.055, 0.05, 0.075);
+  });
+  /* 内饰：座椅 / 双先导手柄 / 控制台 */
+  gi.box(T(0.66, 0.40, 1.06), 0.20, 0.055, 0.21);
+  gi.box(m4chain(T(0.585, 0.55, 1.06), RZ(rad(-12))), 0.055, 0.30, 0.19);
+  gi.box(m4chain(T(0.565, 0.72, 1.06), RZ(rad(-8))), 0.05, 0.09, 0.13);
+  [0.80, 1.24].forEach(function (jz) {
+    gi.box(T(0.70, 0.42, jz), 0.11, 0.16, 0.15);
+    gi.cyl(T(0.755, 0.53, jz), 0.013, 0.013, 0.09, 6, true);
+    gi.sphere(T(0.755, 0.585, jz), 0.030, 8, 6);
+  });
+  gi.box(T(0.91, 0.335, 0.88), 0.52, 0.02, 0.46);
+
+  cab.add(gl, gy, M_PAINT);
+  cab.add(gl, gd, M_CHAR);
+  cab.add(gl, gi, M_SEAT);
+  cab.addGlass(gl, gg, M_GLASS);
+  cab.add(gl, ge, M_BEACON);
+  ge = new V.Geo();
   [0.66, 1.10].forEach(function (lz) {
     ge.box(T(1.395, 1.045, lz), 0.012, 0.038, 0.06);
   });
-  upper.add(gl, ge, M_LAMP);
+  cab.add(gl, ge, M_LAMP);
 })();
 
 /* ---- 动臂根铰支座（甲板前部，双耳 + 横销） ---- */
@@ -501,10 +502,10 @@ function pinX(g, x, y, z, r, len, seg) {
   var gy = new V.Geo(), gd = new V.Geo();
   gy.loft(m4ident(), [
     { x: 0.00, y: 0.00, w: 0.64, h: 1.04, r: 0.30 },
-    { x: 1.10, y: 0.02, w: 0.58, h: 0.88, r: 0.30 },
-    { x: 2.30, y: 0.18, w: 0.52, h: 0.74, r: 0.30 },
-    { x: 3.50, y: 0.62, w: 0.46, h: 0.62, r: 0.28 },
-    { x: 4.60, y: 1.16, w: 0.42, h: 0.56, r: 0.26 },
+    { x: 1.10, y: .83, w: 0.58, h: 0.88, r: 0.30 },
+    { x: 2.30, y: 1.61, w: 0.52, h: 0.74, r: 0.30 },
+    { x: 3.50, y: 1.78, w: 0.46, h: 0.62, r: 0.28 },
+    { x: 4.60, y: 1.68, w: 0.42, h: 0.56, r: 0.26 },
     { x: 5.60, y: 1.55, w: 0.46, h: 0.62, r: 0.26 }
   ]);
   /* 根部叉座（包住上车双耳） */
@@ -514,22 +515,16 @@ function pinX(g, x, y, z, r, len, seg) {
     ], 0.055);
   });
   pinX(gd, 0, 0, 0, 0.082, 0.72, 10);
-  /* 下缘翼板（焊接加强） */
-  [1, -1].forEach(function (sg) {
-    gy.box(m4chain(T(1.55, -0.28, sg * 0.245), RZ(rad(6))), 1.65, 0.045, 0.030);
-    gy.box(m4chain(T(3.60, 0.22, sg * 0.215), RZ(rad(26))), 1.35, 0.045, 0.028);
-  });
   /* 动臂缸中耳（下侧，双耳 + 销） */
   [1, -1].forEach(function (sg) {
-    gy.box(T(1.95, -0.55, sg * 0.35), 0.26, 0.30, 0.05);
+    gy.box(T(1.95, 1.06, sg * 0.35), 0.26, 0.30, 0.05);
   });
-  pinX(gd, 1.95, -0.55, 0, 0.062, 0.80, 10);
-  /* 顶部管线槽（两根纵棱 + 管夹 ×3） */
-  [1, -1].forEach(function (sg) {
-    gd.box(m4chain(T(2.30, 0.52, sg * 0.13), RZ(rad(17))), 2.10, 0.04, 0.035);
-    [1.55, 3.05, 4.42].forEach(function (cx) {
-      var cy = 0.22 + cx * 0.282;
-      gd.box(m4chain(T(cx, cy, sg * 0.13), RZ(rad(16))), 0.06, 0.10, 0.19);
+  pinX(gd, 1.95, 1.06, 0, 0.062, 0.80, 10);
+  // Hydraulic lines follow the crown of the boom.
+  [-.13,.13].forEach(function(z) {
+    gd.tube(m4ident(), [[.32,.87,z],[2.31,2.08,z],[3.48,2.16,z],[5.41,1.96,z]],.032,8);
+    [[1.3,1.43],[2.31,2.04],[3.48,2.12]].forEach(function(p) {
+      gd.box(T(p[0],p[1],z),.055,.084,.082);
     });
   });
   /* 头部：斗杆叉座双耳（外置，让斗杆根叉板插入）+ 顶部拱板 + 斗杆缸座 + 铲斗缸座 */
@@ -541,8 +536,8 @@ function pinX(g, x, y, z, r, len, seg) {
   pinX(gd, 5.60, 1.55, 0, 0.090, 0.60, 10);
   gy.box(m4chain(T(5.58, 1.92, 0), RZ(rad(24))), 0.46, 0.05, 0.56);
   /* 斗杆缸中座（动臂上侧鞍座） */
-  gy.box(T(4.30, 1.02, 0), 0.24, 0.17, 0.30);
-  pinX(gd, 4.30, 1.02, 0, 0.058, 0.42, 8);
+  gy.box(T(4.30, 2.07, 0), 0.24, 0.17, 0.30);
+  pinX(gd, 4.30, 2.07, 0, 0.058, 0.42, 8);
   /* 铲斗缸座（头部上方双耳） */
   [1, -1].forEach(function (sg) {
     gy.extrude(m4chain(T(0, 0, sg * 0.085), RY(0)), [
@@ -726,12 +721,12 @@ function startDemo() {
   var phiDump = nearAng(sim.J.swing, psi - sim.h - rad(146));
   demo.steps = [
     { drive: 2.0, dur: 3.2 },
-    { j: { boom: rad(-16), arm: rad(-106), bucket: rad(-8), swing: phiPile }, mt: 11 },
+    { j: { boom: rad(-1), arm: rad(-88), bucket: rad(-8), swing: phiPile }, mt: 11 },
     { j: { bucket: rad(132) }, mt: 3.2, dig: true },
     { j: { boom: rad(8), arm: rad(-58), bucket: rad(124) }, mt: 4.5 },
     { j: { swing: phiDump }, mt: 5 },
     { j: { bucket: rad(-14), arm: rad(-92) }, mt: 3, dump: true },
-    { j: { boom: rad(-12), arm: rad(98), bucket: rad(108) }, mt: 4.5 },
+    { j: { boom: rad(10), arm: rad(-105), bucket: rad(108) }, mt: 4.5 },
     { drive: -2.0, dur: 3.2 },
     { j: { swing: phiPile }, mt: 5 }
   ];
@@ -870,7 +865,7 @@ function update(dt, t) {
   chassis.local = m4ident();
   trackL.local = T(0, BELT.lift, BELT.cz);
   trackR.local = T(0, BELT.lift, -BELT.cz);
-  upper.local = m4mul(RY(sim.J.swing), T(0, bob, 0));
+  upper.local = m4mul(RY(sim.J.swing), T(0, 1.21 + bob, 0));
   boomN.local = m4mul(T(0.62, 0.72, 0), RZ(sim.J.boom));
   armN.local = m4mul(T(5.60, 1.55, 0), RZ(sim.J.arm));
   bktN.local = m4mul(T(2.92, 0.10, 0), RZ(sim.J.bucket));
@@ -879,13 +874,16 @@ function update(dt, t) {
   trackL.update(_machineM);
   trackR.update(_machineM);
   upper.update(_machineM);
+  var reach = Math.max(armN.world[13], bktN.world[13]);
+  app.cam.ty = Math.max(2.55, reach * .52);
+  app.cam.scale = Math.max(1, reach / 5.1);
 
   /* 接触阴影：整机软影 + 两条履带条影 */
   var sxo = Math.sin(sim.h), czo = Math.cos(sim.h);
   app.setContacts([
     [sim.x, sim.z, sim.h, 5.5, 3.7, 0.36],
-    [sim.x + sxo * BELT.cz, sim.z + czo * BELT.cz, sim.h, 1.05, 5.1, 0.36],
-    [sim.x - sxo * BELT.cz, sim.z - czo * BELT.cz, sim.h, 1.05, 5.1, 0.36]
+    [sim.x + sxo * BELT.cz, sim.z + czo * BELT.cz, sim.h, 3.2, .73, .59],
+    [sim.x - sxo * BELT.cz, sim.z - czo * BELT.cz, sim.h, 3.2, .73, .59]
   ]);
   app.updateParts(dt);
   app.uploadDecal(t);
@@ -973,22 +971,22 @@ function dynDraw(prog, depth, isBeltProg) {
     });
     return;
   }
-  [trackL, trackR].forEach(function (tn, i) {
+  if (!depth) [trackL, trackR].forEach(function (tn, i) {
     V.drawBelt2(app, beltMesh, tn.world, i === 0 ? sim.distL : sim.distR, BELT.Lb, BELT.R, M_BELT, false);
   });
   [1, -1].forEach(function (sg) {
     var travel = sg > 0 ? sim.distL : sim.distR;
-    drawWheel(prog, meshSprocket, m4chain(machine.world, T(-1.70, 0.52, sg * BELT.cz), RZ(-travel / 0.435)), M_CHAR, depth);
-    drawWheel(prog, meshIdler, m4chain(machine.world, T(1.70, 0.52, sg * BELT.cz), RZ(-travel / 0.495)), M_CHAR, depth);
+    drawWheel(prog, meshSprocket, m4chain(machine.world, T(-1.70, 0.632, sg * BELT.cz), RZ(-travel / 0.435)), M_CHAR, depth);
+    drawWheel(prog, meshIdler, m4chain(machine.world, T(1.70, 0.632, sg * BELT.cz), RZ(-travel / 0.495)), M_CHAR, depth);
   });
   /* 动臂缸 ×2（上车底座 → 动臂中耳，定长缸筒） */
   [1, -1].forEach(function (sg, idx) {
     pt(upper.world, 0.98, 0.30, sg * 0.60, W(0));
-    pt(boomN.world, 1.95, -0.55, sg * 0.36, W(1));
+    pt(boomN.world, 1.95, 1.06, sg * 0.36, W(1));
     drawCyl(d1, W(0), W(1), 0.104, 0.064, 1.32);
   });
   /* 斗杆缸（动臂鞍座 → 斗杆上耳） */
-  pt(boomN.world, 4.30, 1.02, 0, W(2));
+  pt(boomN.world, 4.30, 2.07, 0, W(2));
   pt(armN.world, 0.62, 0.38, 0, W(3));
   drawCyl(d1, W(2), W(3), 0.114, 0.068, 1.28);
   /* 铲斗缸（动臂头 → 摇臂缸杆耳，随四连杆解算联动） */
@@ -1005,7 +1003,7 @@ function dynDraw(prog, depth, isBeltProg) {
      ① 上车→动臂顶部（主泵到斗杆缸） ② 动臂头→斗杆根（跨过斗杆铰点） ③ 斗杆中部→摇臂（铲斗缸） */
   [1, -1].forEach(function (sg) {
     pt(upper.world, 0.86, 0.30, sg * 0.24, W(0));
-    pt(boomN.world, 4.32, 1.16, sg * 0.10, W(1));
+    pt(boomN.world, 2.30, 2.05, sg * 0.10, W(1));
     drawTube(d1, W(0), W(1), 0.15, 0.042, sg * 0.12, 3);
     pt(boomN.world, 5.50, 1.90, sg * 0.08, W(2));
     pt(armN.world, 0.30, 0.28, sg * 0.10, W(3));

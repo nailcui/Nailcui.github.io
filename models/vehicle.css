@@ -215,3 +215,13 @@
     color: rgba(255,255,255,.7); font-size: 14px; line-height: 2;
   }
   #errMask.show { display: flex; }
+
+  .btnh.on { background: #ffbd42; color: #272117; border-color: #ecad38; }
+  .title-sub, #credit, body.touch #hint { display: none; }
+  @media (max-width: 960px), (max-height: 640px) {
+    #keysCard { display: none; }
+  }
+  @media (max-width: 560px) {
+    #hudBtns { margin: 0; gap: 5px; justify-content: flex-start; }
+    .btnh { font-size: 11px; padding: 8px; }
+  }

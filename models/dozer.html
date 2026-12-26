@@ -28,6 +28,7 @@ var app = V3D.createApp({
   hint: '拖拽旋转 · 滚轮缩放 · WASD 驾驶 · R/F 铲刀 · Q/E 松土器',
   buttons: [
     { id: 'demo', label: '自动演示', onClick: function () { demo.on ? stopDemo() : startDemo(); } },
+    { id: 'orbit', label: '镜头展示' },
     { id: 'follow', label: '跟随镜头' },
     { id: 'reset', label: '重置', onClick: function () { resetAll(); } },
     { id: 'help', label: '操作说明', onClick: function () { toggleHelp(); } }
@@ -53,14 +54,15 @@ var app = V3D.createApp({
     '<p><b>空格</b> 全部停止 · <b>⏎</b> 自动推土演示 · <b>C</b> 跟随镜头 · <b>H</b> 本说明</p>' +
     '<h4>鼠 标</h4><p>拖拽旋转视角 · 滚轮缩放</p>' +
     '<h4>触 屏</h4><p>单指拖拽旋转 · 双指缩放 · 底部按钮操控</p>',
-  cam: { yaw: 0.5 + PI - 1.1, pitch: 0.24, dist: 11.5 },
+  rocks: [], cones: [], crates: [], hills: [],
+  cam: { yaw: 0.46, pitch: 0.26, dist: 8.2, ty: 1.55 },
   mound: { x: 8.6, z: -3.4, r: 2.6, h: 1.5 },
-  dirt: 0x6d5f49,
   followTarget: function () { return [sim.x, sim.z]; },
   shadowCenter: function () { return [sim.x, 1.2, sim.z]; },
   shadowHalf: 10,
   extraKeys: { KeyR: 'bu', KeyF: 'bd', KeyQ: 'qu', KeyE: 'qd' },
   manualExtra: ['bu', 'bd', 'qu', 'qd'],
+  onManual: stopDemo,
   onStop: function () {
     stopDemo();
     sim.v = 0; sim.w = 0; sim.tv = 0; sim.tw = 0;
@@ -75,11 +77,11 @@ var gl = app.gl;
 var key = app.key;
 
 /* ---------------- 材质 ---------------- */
-var M_YELLOW = V.Mat(0xe8a80c, [0.32,0.28,0.20], 26);
+var M_YELLOW = V.Mat(0xf59d08, [0.32,0.28,0.20], 64, {coat:.82, rough:.25, metal:.14});
 var M_CHAR = V.Mat(0x242428, [0.10,0.10,0.11], 14);
 var M_STEEL = V.Mat(0x3a3b42, [0.45,0.46,0.50], 34);
 var M_CHROME = V.Mat(0xb8bcc6, [1.15,1.15,1.10], 100);
-var M_GLASS = V.Mat(0x24303e, [1.5,1.6,1.7], 130, { alpha: 0.42 });
+var M_GLASS = V.Mat(0x193448, [1.5,1.6,1.7], 130, { alpha: 0.68 });
 var M_BELT = V.Mat(0x101014, [0.04,0.04,0.045], 8);
 var M_RUST = V.Mat(0x5a4636, [0.08,0.06,0.04], 12);
 var M_STEEL_D = V.Mat(0x50525a, [0.5,0.5,0.55], 40);
@@ -90,7 +92,7 @@ var meshUnitCyl = app.makeMesh(gUnitCyl);
 var gUnitSph = new V.Geo(); gUnitSph.sphere(V.m4ident(), 1, 10, 8);
 var meshUnitSph = app.makeMesh(gUnitSph);
 var _cylM = V.m4ident();
-var drawCyl = V.makeCylHelper(meshUnitCyl, meshUnitSph, _cylM);
+var drawCyl = V.makeCylHelper2(meshUnitCyl, meshUnitSph, _cylM);
 function drawOneFactory(prog, depth) {
   return function (mesh, kind, model) {
     if (depth) {
@@ -106,7 +108,7 @@ function drawOneFactory(prog, depth) {
 
 /* ---------------- 机器状态 ---------------- */
 var SPAWN = { x: 0, z: 3.0, h: 0.55 };
-var PARK = { blade: 0.92, ripper: 0.9 };
+var PARK = { blade: 0.22, ripper: 0.9 };
 var sim = {
   x: SPAWN.x, z: SPAWN.z, h: SPAWN.h,
   v: 0, w: 0, tv: 0, tw: 0,
@@ -122,26 +124,26 @@ var RATE = { blade: 0.45, ripper: 0.5 };
 var BELT = { Lb: 3.4, R: 0.60, W: 0.55, N: 46, cz: 1.05 };
 var beltMesh;
 (function () {
-  var b = V.buildBeltGeo(BELT.Lb, BELT.R, BELT.W, BELT.N);
+  var b = V.buildBeltGeo2(BELT.Lb, BELT.R, BELT.W, BELT.N);
   BELT.total = b.total;
   beltMesh = app.makeBeltMesh(b.geo);
 })();
 
 /* ---------------- 节点树 ---------------- */
 var machine = new V.Node(null, V.m4ident());
-var trackL = new V.Node(machine, T(0, 0.01, BELT.cz));
-var trackR = new V.Node(machine, T(0, 0.01, -BELT.cz));
+var trackL = new V.Node(machine, T(0, .112, BELT.cz));
+var trackR = new V.Node(machine, T(0, .112, -BELT.cz));
 var blade = new V.Node(machine, V.m4ident());
 
 /* 底盘与车体 */
 (function () {
-  var gy = new V.Geo(), gd = new V.Geo(), gg = new V.Geo();
+  var gy = new V.Geo(), gd = new V.Geo();
   /* 履带架 */
   [1, -1].forEach(function (sg) {
     gd.box(T(0, 0.68, sg * BELT.cz), 1.95, 0.16, 0.14);
     gd.rbox(T(-1.85, 0.82, sg * BELT.cz), 0.30, 0.20, 0.18, 0.05);
   });
-  gd.box(T(0, 0.68, 0), 0.9, 0.13, 2.0); /* 中联 */
+  gd.box(T(0, 0.68, 0), 0.9, 0.13, .99); /* 中联 */
   /* 底盘平台 */
   gy.rbox(T(-0.25, 1.05, 0), 1.55, 0.18, 1.00, 0.07, 3);
   /* 动力舱 */
@@ -153,19 +155,18 @@ var blade = new V.Node(machine, V.m4ident());
   });
   /* 排气管 */
   gd.cyl(T(-1.15, 2.48, -0.45), 0.065, 0.06, 0.38, 10, true);
-  /* 驾驶室（开放式：四柱+顶） */
-  gy.box(T(0.42, 1.28, 0), 0.55, 0.06, 0.52);
-  gy.box(T(0.88, 1.72, 0.46), 0.05, 0.44, 0.05);
-  gy.box(T(0.88, 1.72, -0.46), 0.05, 0.44, 0.05);
-  gy.box(T(-0.04, 1.72, 0.46), 0.05, 0.44, 0.05);
-  gy.box(T(-0.04, 1.72, -0.46), 0.05, 0.44, 0.05);
-  gy.rbox(T(0.42, 2.20, 0), 0.50, 0.07, 0.52, 0.04, 3);
-  gg.box(T(0.46, 1.74, 0), 0.40, 0.34, 0.48);
+  V.cab(machine, gl, M_YELLOW, M_CHAR, M_GLASS, .14, 1.41, .71, .81, 1.56);
+  [-1,1].forEach(function(s) {
+    gy.box(T(-.37,1.37,s*1.09),1.84,.042,.31);
+    gd.tube(m4ident(),[[-2.10,1.4,s*1.22],[-2.10,1.94,s*1.22],[-.82,1.94,s*1.22],[-.82,1.4,s*1.22]],.024,8);
+    gd.box(T(.34,1.87,s*.845),.12,.025,.02);
+    for(var k=0;k<10;k++) gd.cyl(m4chain(T(-1.94+k*.37,1.32,s*1.38),RX(PI/2)),.029,.029,.04,6);
+  });
   /* 前部铲刀横梁支架 */
-  gd.box(T(1.9, 1.02, 1.5), 0.10, 0.10, 0.06);
-  gd.box(T(1.9, 1.02, -1.5), 0.10, 0.10, 0.06);
+  gd.box(T(1.9, .85, 1.19), .12, .12, .36);
+  gd.box(T(1.9, .85, -1.19), .12, .12, .36);
   /* 尾部松土器支架 */
-  gd.box(T(-2.5, 1.05, 0), 0.12, 0.16, 1.10);
+  gd.box(T(-2.33, 1.05, 0), .29, .16, .8);
   /* 铭牌 */
   var lab = new V.Geo();
   function labelQuad(z, flip) {
@@ -182,7 +183,7 @@ var blade = new V.Node(machine, V.m4ident());
   var labMat = { color: [1,1,1], spec: [0.1,0.1,0.1], shin: 20, emis: [0,0,0], alpha: 1, tex: app.texLabel, cut: 0.45 };
   machine.add(gl, gy, M_YELLOW);
   machine.add(gl, gd, M_CHAR);
-  machine.addGlass(gl, gg, M_GLASS);
+
   machine.addDecal(gl, lab, labMat);
 })();
 
@@ -195,8 +196,12 @@ var meshSprocket, meshIdler, meshRoller;
     var a = i / 10 * 2 * PI;
     gs.box(m4chain(T(Math.cos(a) * 0.52, Math.sin(a) * 0.52, 0), RZ(a)), 0.07, 0.05, 0.26);
   }
-  meshSprocket = app.makeMesh(gs);
   var gi = new V.Geo();
+  [gs,gi].forEach(function(g) {
+    g.cyl(RX(PI/2),.27,.27,.44,24);
+    for(var j=0;j<10;j++) g.cyl(m4chain(RZ(j*PI/5),T(.2,0,0),RX(PI/2)),.029,.029,.49,6);
+  });
+  meshSprocket = app.makeMesh(gs);
   gi.cyl(RX(PI/2), 0.54, 0.54, 0.34, 14, true);
   gi.cyl(RX(PI/2), 0.22, 0.22, 0.36, 8, false);
   meshIdler = app.makeMesh(gi);
@@ -209,21 +214,16 @@ var meshSprocket, meshIdler, meshRoller;
 /* 直铲（局部原点在铲刀背面底部中心，+X 朝前） */
 (function () {
   var gy = new V.Geo(), gd = new V.Geo();
-  gy.box(m4chain(T(0.42, 1.12, 0), RZ(rad(-14))), 0.07, 1.14, 3.56); /* 主刀面（后仰） */
-  gy.box(m4chain(T(0.02, 2.28, 0), RZ(rad(-40))), 0.30, 0.05, 3.56); /* 顶撇板 */
-  gy.box(m4chain(T(0.80, 0.30, 0), RZ(rad(-14))), 0.20, 0.06, 3.56); /* 底前唇 */
-  [1, -1].forEach(function (sg) {
-    gy.box(m4chain(T(0.42, 1.05, sg * 1.78), RZ(rad(-14))), 0.07, 1.10, 0.05); /* 端板 */
+  gy.arcShell(m4ident(),1.71,.79,1.47,rad(148),rad(212),-1.92,1.92,.09,24);
+  gy.box(T(.49,1.57,0),.14,.06,1.98);
+  gd.box(T(.54,.06,0),.17,.085,1.98);
+  [-1,1].forEach(function(s) {
+    gy.extrude(T(0,0,s*1.92),[[.44,0],[.78,0],[.51,1.59],[.31,1.59],[.13,.78]],.11);
+    [1.42,.6].forEach(function(z) {
+      gy.extrude(T(0,0,s*z),[[.33,.07],[.12,1.41],[-.13,1.09],[-.13,.31]],.1);
+    });
   });
-  gd.box(T(0.52, 0.02, 0), 0.16, 0.15, 3.58); /* 底刃 */
-  gy.cyl(m4chain(T(0.34, 2.36, 0), RX(PI/2)), 0.05, 0.05, 3.56, 8, false); /* 顶横梁 */
-  /* 背面加强筋 */
-  [1, -1].forEach(function (sg) {
-    gd.box(T(0.30, 0.80, sg * 1.15), 0.10, 0.85, 0.09);
-    gd.box(T(0.22, 1.55, sg * 1.55), 0.10, 0.60, 0.09);
-  });
-  gd.box(T(0.18, 0.95, 1.42), 0.14, 0.14, 0.08); /* 油缸铰点 */
-  gd.box(T(0.18, 0.95, -1.42), 0.14, 0.14, 0.08);
+  for (var i=-8;i<=8;i++) gy.cyl(m4chain(T(.72,.07,i*.22),RZ(PI/2)),.034,.034,.04,6);
   blade.add(gl, gy, M_YELLOW);
   blade.add(gl, gd, M_CHAR);
 })();
@@ -232,16 +232,16 @@ var meshSprocket, meshIdler, meshRoller;
 var ripper = new V.Node(machine, V.m4ident());
 (function () {
   var gd = new V.Geo();
-  gd.box(T(0, 0.10, 0), 0.10, 0.12, 1.90);
+  gd.box(T(0, 0.10, 0), 0.10, 0.12, 1.09);
   [-0.7, 0, 0.7].forEach(function (z) {
-    gd.box(m4chain(T(0.28, -0.12, z), RZ(rad(-38))), 0.10, 0.34, 0.09);
-    gd.box(m4chain(T(0.47, -0.38, z), RZ(rad(20))), 0.07, 0.26, 0.06);
+    gd.box(m4chain(T(-.12, -0.12, z), RZ(rad(-38))), 0.10, 0.34, 0.09);
+    gd.box(m4chain(T(-.15, -0.38, z), RZ(rad(20))), 0.07, 0.26, 0.06);
   });
   ripper.add(gl, gd, M_STEEL);
 })();
 
 /* ---------------- 演示 ---------------- */
-function stopDemo() { demo.on = false; app.setDemo(false); }
+function stopDemo() { demo.on = false; app.setBtnOn('demo', false); }
 function startDemo() {
   demo.steps = [
     { j: { blade: 0.22 }, mt: 3.5 },
@@ -251,7 +251,7 @@ function startDemo() {
     { j: { blade: 0.22 }, mt: 3.5 }
   ];
   demo.on = true; demo.i = 0; demo.t = 0; demo.done = 0;
-  app.setDemo(true);
+  app.setBtnOn('demo', true);
 }
 function resetAll() {
   stopDemo();
@@ -334,8 +334,8 @@ function update(dt, t) {
   /* 节点姿态 */
   m4mul(T(sim.x, 0, sim.z), RY(sim.h), machine.local);
   machine.world = machine.local;
-  trackL.local = T(0, 0.01, BELT.cz);
-  trackR.local = T(0, 0.01, -BELT.cz);
+  trackL.local = T(0, .112, BELT.cz);
+  trackR.local = T(0, .112, -BELT.cz);
   blade.local = T(2.55, sim.J.blade, 0);
   ripper.local = T(-2.62, sim.J.ripper + 0.35, 0);
   trackL.update(machine.world);
@@ -343,7 +343,7 @@ function update(dt, t) {
   blade.update(machine.world);
   ripper.update(machine.world);
 
-  app.setBlob(true, sim.x, sim.z, sim.h, 4.4, 2.6);
+  app.setContacts([[sim.x, sim.z, sim.h, 4.4, 2.6, .52]]);
   app.updateParts(dt);
   app.uploadDecal(t);
 
@@ -417,34 +417,34 @@ function dynDraw(prog, depth, isBeltProg) {
   var d1 = drawOneFactory(prog, depth);
   if (isBeltProg) {
     [trackL, trackR].forEach(function (tn, i) {
-      V.drawBelt(app, beltMesh, tn.world, i === 0 ? sim.distL : sim.distR, BELT.Lb, BELT.R, null, true);
+      V.drawBelt2(app, beltMesh, tn.world, i === 0 ? sim.distL : sim.distR, BELT.Lb, BELT.R, null, true);
     });
     return;
   }
   /* 履带 */
-  [trackL, trackR].forEach(function (tn, i) {
-    V.drawBelt(app, beltMesh, tn.world, i === 0 ? sim.distL : sim.distR, BELT.Lb, BELT.R, M_BELT, false);
+  if (!depth) [trackL, trackR].forEach(function (tn, i) {
+    V.drawBelt2(app, beltMesh, tn.world, i === 0 ? sim.distL : sim.distR, BELT.Lb, BELT.R, M_BELT, false);
   });
   /* 轮组 */
   [1, -1].forEach(function (sg) {
     var travel = sg > 0 ? sim.distL : sim.distR;
     var cz = sg * BELT.cz;
-    drawWheelMesh(prog, meshSprocket, m4chain(machine.world, T(-1.45, 0.60, cz), RZ(-travel / 0.54)), M_STEEL, depth);
-    drawWheelMesh(prog, meshIdler, m4chain(machine.world, T(1.45, 0.60, cz), RZ(-travel / 0.54)), M_CHAR, depth);
+    drawWheelMesh(prog, meshSprocket, m4chain(machine.world, T(-1.70, .712, cz), RZ(-travel / 0.54)), M_STEEL, depth);
+    drawWheelMesh(prog, meshIdler, m4chain(machine.world, T(1.70, .712, cz), RZ(-travel / 0.54)), M_YELLOW, depth);
     for (var i = 0; i < 5; i++) {
       var x = -1.0 + i * 0.5;
-      drawWheelMesh(prog, meshRoller, m4chain(machine.world, T(x, 0.28, cz), RZ(-travel / 0.28)), M_CHAR, depth);
+      drawWheelMesh(prog, meshRoller, m4chain(machine.world, T(x, .41, cz), RZ(-travel / 0.28)), M_CHAR, depth);
     }
   });
   /* 铲刀升降缸（底盘→铲刀背）与顶推架（动态杆） */
   [1, -1].forEach(function (sg) {
     pt(machine.world, 2.0, 0.80, sg * 1.5, _wpA);
     pt(blade.world, -0.30, 1.05, sg * 1.42, _wpB);
-    drawCyl(d1, _wpA, _wpB, 0.095, 0.058);
+    drawCyl(d1, _wpA, _wpB, 0.095, 0.058, .64);
     /* 顶推架：从履带架到铲刀背面 */
     pt(machine.world, 1.55, 0.72, sg * 1.28, _wpC);
     pt(blade.world, -0.35, 0.45, sg * 1.72, _wpD);
-    drawCyl(d1, _wpC, _wpD, 0.075, 0.075);
+    drawCyl(d1, _wpC, _wpD, 0.075, 0.075, .75);
   });
 }
 

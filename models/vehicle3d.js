@@ -1,11 +1,14 @@
 /* ============================================================
-   vehicle3d.js — models/ 共享 WebGL 微引擎（供各工程车辆页复用）
-   手写 WebGL 1：光照/阴影贴图/雾/天空/粒子/地面覆盖层/轨道相机/
-   键盘+触屏输入/HUD 骨架。纯静态零依赖，无外部请求。
-   页面用法：
-     var app = V3D.createApp({ ...opts });
-     app.setScene(rootNode, dynDrawFn);
-     app.start(function (dt, t) { 每帧模拟 });
+   vehicle3d.js — 工程车辆共享 WebGL 引擎
+   · 材质 v2：coat 清漆高光 / rough 粗糙度 / 世界空间微噪声（漆面橘皮）
+   · 光照 v2：太阳 + 半球环境 + 冷侧补光(fill) + 边缘光(rim) + ACES 色调映射
+   · 天空 v2：程序化云 + 地平线辉光；环境反射含地面反弹
+   · 接触阴影：多层（整机软影 + 履带条影），替换 V1 单椭圆
+   · 履带板 v2：底板 + 梯形抓地齿 + 两侧垫板 + 螺栓台 + 导向凸缘 + 链节板
+   · 液压缸 v2：定长缸筒 + 行程只变活塞杆（V1 缸筒随行程伸缩，不真实）
+   · 软管 v2：多段悬链（贝塞尔），硬管走 stiff 模式
+   其余（阴影贴图 RGBA 打包 + PCF / 粒子 / 地面覆盖层 / 轨道相机 /
+   键盘触屏输入 / HUD）沿用 V1 已验证结构。纯静态零依赖。
    ============================================================ */
 (function (global) {
 'use strict';
@@ -120,7 +123,7 @@ function m4inv(m, o) {
   o[8]=(a10*b10-a11*b08+a13*b06)*det;
   o[9]=(a01*b08-a00*b10-a03*b06)*det;
   o[10]=(a30*b04-a31*b02+a33*b00)*det;
-  o[11]=(a21*b02-a20*b04-a23*b00)*det;
+  o[11]=(a21*b02-a20*b04+a23*b00)*det;
   o[12]=(a11*b07-a10*b09-a12*b06)*det;
   o[13]=(a00*b09-a01*b07+a02*b06)*det;
   o[14]=(a31*b01-a30*b03-a32*b00)*det;
@@ -172,6 +175,14 @@ Geo.prototype.faceN = function (a, b, c) {
   var l = Math.hypot(nx,ny,nz)||1;
   return [nx/l, ny/l, nz/l];
 };
+Geo.prototype.tri = function (m, a, b, c, n) {
+  var nm = n3(m);
+  var fn = n || this.faceN(a, b, c);
+  var i0 = this.vert(m, nm, a[0],a[1],a[2], fn[0],fn[1],fn[2], 0, 0);
+  var i1 = this.vert(m, nm, b[0],b[1],b[2], fn[0],fn[1],fn[2], 0, 0);
+  var i2 = this.vert(m, nm, c[0],c[1],c[2], fn[0],fn[1],fn[2], 0, 0);
+  this.i.push(i0, i1, i2);
+};
 Geo.prototype.box = function (m, hx, hy, hz) {
   var X=hx, Y=hy, Z=hz;
   this.quad(m, [1,0,0],  [X,-Y,-Z],[X,Y,-Z],[X,Y,Z],[X,-Y,Z]);
@@ -183,7 +194,7 @@ Geo.prototype.box = function (m, hx, hy, hz) {
   return this;
 };
 Geo.prototype.rbox = function (m, hx, hy, hz, r, sub) {
-  sub = sub || 4;
+  sub = Math.max(3, sub || 4);
   r = Math.min(r === undefined ? Math.min(hx,hy,hz)*0.22 : r, Math.min(hx,hy,hz)*0.48, hx*0.48, hy*0.48, hz*0.48);
   var ihx = Math.max(hx - r, 0.012), ihy = Math.max(hy - r, 0.012), ihz = Math.max(hz - r, 0.012);
   var nm = n3(m);
@@ -203,14 +214,19 @@ Geo.prototype.rbox = function (m, hx, hy, hz, r, sub) {
     var pts = [];
     for (var j = 0; j <= sub; j++) {
       for (var i = 0; i <= sub; i++) {
-        var a = i/sub*2-1, b = j/sub*2-1;
-        var qx = fc.n[0]*hx + fc.u[0]*a*hu + fc.v[0]*b*hv;
-        var qy = fc.n[1]*hx + fc.u[1]*a*hu + fc.v[1]*b*hv;
-        var qz = fc.n[2]*hx + fc.u[2]*a*hu + fc.v[2]*b*hv;
-        var ql = Math.hypot(qx,qy,qz)||1;
-        var dx=qx/ql, dy=qy/ql, dz=qz/ql;
-        var t = 1/Math.max(Math.abs(dx)/ihx, Math.abs(dy)/ihy, Math.abs(dz)/ihz);
-        pts.push(this.vert(m, nm, dx*t + dx*r, dy*t + dy*r, dz*t + dz*r, dx, dy, dz, 0, 0));
+        // Keep large panels planar and concentrate samples along the fillets.
+        function edge(k, h) {
+          if (k === 0 || k === sub) return k ? h : -h;
+          return (2 * (k - 1) / (sub - 2) - 1) * (h - r);
+        }
+        var u = edge(i, hu), v = edge(j, hv);
+        var x = fc.n[0]*hx + fc.u[0]*u + fc.v[0]*v;
+        var y = fc.n[1]*hy + fc.u[1]*u + fc.v[1]*v;
+        var z = fc.n[2]*hz + fc.u[2]*u + fc.v[2]*v;
+        var a = clamp(x,-ihx,ihx), b = clamp(y,-ihy,ihy), c = clamp(z,-ihz,ihz);
+        var len = Math.hypot(x-a,y-b,z-c) || 1;
+        var dx=(x-a)/len, dy=(y-b)/len, dz=(z-c)/len;
+        pts.push(this.vert(m,nm,a+r*dx,b+r*dy,c+r*dz,dx,dy,dz,0,0));
       }
     }
     grid.push(pts);
@@ -401,8 +417,8 @@ Geo.prototype.tube = function (m, pts, r, seg) {
   this.merge(g2);
   return this;
 };
-/* 变截面放样：pts = [{x,y,w,h,r}] 沿局部平面中心线，w=横向(Z)宽、h=竖向(Y)高，
-   生成 8 点倒角截面连续条带——焊接箱型梁外观（大面平滑、棱边倒角）。 */
+/* 变截面放样：pts = [{x,y,w,h,r}] 沿局部平面中心线，w=横向(Z)宽、h=竖向(Y)高。
+   8 点倒角截面连续条带——焊接箱型梁外观。opt.dy 截面形心法向偏移。 */
 Geo.prototype.loft = function (m, pts, opt) {
   opt = opt || {};
   var sides = 8;
@@ -418,6 +434,7 @@ Geo.prototype.loft = function (m, pts, opt) {
     var ux = -dy, uy = dx; /* 截面 up 向量（2D） */
     var r = p.r === undefined ? 0.24 : p.r;
     var c = 1 - r;
+    var off = p.off || 0;
     var hw = p.h / 2, ww = p.w / 2;
     var prof = [
       { y: hw, z: 0, ny: 1, nz: 0 },
@@ -433,7 +450,7 @@ Geo.prototype.loft = function (m, pts, opt) {
     for (var t = 0; t < sides; t++) {
       var q = prof[t];
       var n3x = ux * q.ny, n3y = uy * q.ny, n3z = q.nz;
-      ring.push(this.vert(m, nm, p.x + ux * q.y, p.y + uy * q.y, q.z, n3x, n3y, n3z, 0, 0));
+      ring.push(this.vert(m, nm, p.x + ux * (q.y + off), p.y + uy * (q.y + off), q.z, n3x, n3y, n3z, 0, 0));
     }
     rings.push(ring);
   }
@@ -443,14 +460,14 @@ Geo.prototype.loft = function (m, pts, opt) {
       this.i.push(rings[i][t2], rings[i][s2], rings[i + 1][s2], rings[i][t2], rings[i + 1][s2], rings[i + 1][t2]);
     }
   }
-  /* 端盖 */
   function cap(ring, sign) {
     var a = pts[sign > 0 ? pts.length - 1 : 0];
     var b2 = pts[sign > 0 ? pts.length - 2 : 1];
     var dx2 = a.x - b2.x, dy2 = a.y - b2.y;
     var L2 = Math.hypot(dx2, dy2) || 1;
     var cx = L2 > 0.0001 ? dx2 / L2 : 1, cy = L2 > 0.0001 ? dy2 / L2 : 0;
-    var cIdx = this.vert(m, nm, a.x, a.y, 0, cx * sign, cy * sign, 0, 0, 0);
+    var ao = a.off || 0;
+    var cIdx = this.vert(m, nm, a.x + (-dy2/L2) * ao, a.y + (dx2/L2) * ao, 0, cx * sign, cy * sign, 0, 0, 0);
     for (var t3 = 0; t3 < sides; t3++) {
       var t4 = (t3 + 1) % sides;
       if (sign > 0) this.i.push(cIdx, ring[t3], ring[t4]);
@@ -463,7 +480,76 @@ Geo.prototype.loft = function (m, pts, opt) {
   }
   return this;
 };
-
+/* 任意 2D 多边形挤出板（耳板法向沿局部 Z）：poly = [[x,y],...]（可微凹）。
+   耳切三角剖分；厚度 th 沿 Z 对称。 */
+Geo.prototype.extrude = function (m, poly, th) {
+  var nm = n3(m);
+  var n = poly.length;
+  // Ear clipping expects counterclockwise vertices.
+  var area = poly.reduce(function(sum, p, i) {
+    var q = poly[(i+1)%n];
+    return sum + p[0]*q[1] - p[1]*q[0];
+  }, 0);
+  if (area < 0) poly = poly.slice().reverse();
+  /* 耳切 */
+  var idx = [];
+  for (var i = 0; i < n; i++) idx.push(i);
+  var tris = [];
+  var guard = 0;
+  while (idx.length > 3 && guard++ < 4 * n) {
+    var clipped = true;
+    for (var k = 0; k < idx.length; k++) {
+      var ia = idx[(k + idx.length - 1) % idx.length], ib = idx[k], ic = idx[(k + 1) % idx.length];
+      var A = poly[ia], B = poly[ib], C = poly[ic];
+      var cr = (B[0]-A[0])*(C[1]-A[1]) - (B[1]-A[1])*(C[0]-A[0]);
+      if (cr <= -1e-9) continue;
+      var bad = false;
+      for (var j = 0; j < idx.length; j++) {
+        var P = poly[idx[j]];
+        if (idx[j] === ia || idx[j] === ib || idx[j] === ic) continue;
+        var d1 = (B[0]-A[0])*(P[1]-A[1]) - (B[1]-A[1])*(P[0]-A[0]);
+        var d2 = (C[0]-B[0])*(P[1]-B[1]) - (C[1]-B[1])*(P[0]-B[0]);
+        var d3 = (A[0]-C[0])*(P[1]-C[1]) - (A[1]-C[1])*(P[0]-C[0]);
+        if (d1 >= -1e-9 && d2 >= -1e-9 && d3 >= -1e-9) { bad = true; break; }
+      }
+      if (bad) continue;
+      tris.push([ia, ib, ic]);
+      idx.splice(k, 1);
+      clipped = false;
+      break;
+    }
+    if (clipped) break;
+  }
+  if (idx.length === 3) tris.push([idx[0], idx[1], idx[2]]);
+  /* 正/负面 */
+  for (var s = 0; s < 2; s++) {
+    var zn = s === 0 ? th/2 : -th/2;
+    var nz = s === 0 ? 1 : -1;
+    for (i = 0; i < tris.length; i++) {
+      var tr = tris[i];
+      var a3 = poly[tr[0]], b3 = poly[tr[1]], c3 = poly[tr[2]];
+      var v0 = this.vert(m, nm, a3[0], a3[1], zn, 0, 0, nz, 0, 0);
+      var v1 = this.vert(m, nm, b3[0], b3[1], zn, 0, 0, nz, 0, 0);
+      var v2 = this.vert(m, nm, c3[0], c3[1], zn, 0, 0, nz, 0, 0);
+      if (s === 0) this.i.push(v0, v1, v2); else this.i.push(v0, v2, v1);
+    }
+  }
+  /* 侧面 */
+  for (i = 0; i < n; i++) {
+    var P0 = poly[i], P1 = poly[(i + 1) % n];
+    var ex = P1[0] - P0[0], ey = P1[1] - P0[1];
+    var el = Math.hypot(ex, ey) || 1;
+    var snx = ey / el, sny = -ex / el;
+    var q = [
+      this.vert(m, nm, P0[0], P0[1], th/2, snx, sny, 0, 0, 0),
+      this.vert(m, nm, P1[0], P1[1], th/2, snx, sny, 0, 0, 0),
+      this.vert(m, nm, P1[0], P1[1], -th/2, snx, sny, 0, 0, 0),
+      this.vert(m, nm, P0[0], P0[1], -th/2, snx, sny, 0, 0, 0)
+    ];
+    this.i.push(q[0], q[1], q[2], q[0], q[2], q[3]);
+  }
+  return this;
+};
 Geo.prototype.merge = function (o) {
   var base = this.v;
   for (var i = 0; i < o.p.length; i++) { this.p.push(o.p[i]); this.n.push(o.n[i]); this.t.push(o.t[i]); }
@@ -569,7 +655,7 @@ Node.prototype.addDecal = function (gl, geo, mat) {
   (this.decals = this.decals || []).push({ mesh: mesh, mat: mat });
 };
 
-/* ---------------- 颜色/纹理 ---------------- */
+/* ---------------- 颜色/材质 ---------------- */
 function lin(hex) {
   var r = (hex >> 16 & 255) / 255, g = (hex >> 8 & 255) / 255, b = (hex & 255) / 255;
   function f(c) { return Math.pow(c, 2.2); }
@@ -585,8 +671,10 @@ function Mat(hex, spec, shin, opts) {
     alpha: opts.alpha === undefined ? 1 : opts.alpha,
     tex: opts.tex || null,
     cut: opts.cut || 0,
-    metal: opts.metal === undefined ? 0.1 : opts.metal,  /* 金属度：环境反射占比 */
-    mud: opts.mud === undefined ? 0.12 : opts.mud        /* 泥污权重：低处溅泥 */
+    metal: opts.metal === undefined ? 0.1 : opts.metal,
+    mud: opts.mud === undefined ? 0.12 : opts.mud,
+    coat: opts.coat === undefined ? 0 : opts.coat,   /* 清漆高光强度 */
+    rough: opts.rough === undefined ? 0.35 : opts.rough /* 表面粗糙度：钝化反射 */
   };
 }
 function canvasTex(gl, cv, mipmap, clampWrap) {
@@ -625,20 +713,47 @@ function makeStripeTex(gl) {
   }
   return canvasTex(gl, cv, false, true);
 }
-
 function makeLabelTex(gl, text, sub) {
   var cv = document.createElement('canvas');
   cv.width = 512; cv.height = 256;
   var c = cv.getContext('2d');
   c.clearRect(0, 0, 512, 256);
-  c.fillStyle = '#181818';
-  c.font = '900 130px -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+  c.fillStyle = '#141518';
+  c.font = '900 132px -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(text, 256, 100);
+  c.fillText(text, 256, 96);
   if (sub) {
     c.font = '600 30px -apple-system, "Segoe UI", sans-serif';
-    c.fillStyle = '#2a2a2a';
-    c.fillText(sub, 256, 200);
+    c.fillStyle = '#3a3d42';
+    c.fillText(sub, 256, 196);
+  }
+  return canvasTex(gl, cv, false, true);
+}
+function makeWarnTex(gl) {
+  /* 黄黑警示三角 + 斜纹小标（配重贴纸） */
+  var cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 128;
+  var c = cv.getContext('2d');
+  c.clearRect(0, 0, 256, 128);
+  c.fillStyle = '#f5c400';
+  c.beginPath();
+  c.moveTo(40, 106); c.lineTo(84, 26); c.lineTo(128, 106); c.closePath();
+  c.fill();
+  c.strokeStyle = '#17181a'; c.lineWidth = 6; c.stroke();
+  c.fillStyle = '#17181a';
+  c.beginPath();
+  c.moveTo(84, 46); c.lineTo(66, 96); c.lineTo(102, 96); c.closePath();
+  c.fill();
+  c.fillStyle = '#17181a';
+  c.fillRect(150, 30, 86, 64);
+  c.fillStyle = '#f5c400';
+  for (var i = 0; i < 5; i++) {
+    c.save();
+    c.translate(150 + i * 20, 30);
+    c.beginPath();
+    c.moveTo(0, 0); c.lineTo(10, 0); c.lineTo(-6, 64); c.lineTo(-16, 64);
+    c.closePath(); c.fill();
+    c.restore();
   }
   return canvasTex(gl, cv, false, true);
 }
@@ -669,7 +784,7 @@ function createApp(opts) {
           '<a class="pill" href="' + (opts.back || './index.html') + '">‹ 模型箱</a>' +
           '<span class="pill"><b>' + opts.title + '</b>&nbsp;<i>' + (opts.badge || '') + '</i></span>' +
         '</div>' +
-        '<span class="title-sub">手写 WebGL · 可驾驶仿真 · 零外部资源</span>' +
+        '<span class="title-sub">手写 WebGL · 半写实结构仿真 · 零外部资源</span>' +
       '</div>' +
       '<div id="hudBtns"></div>' +
     '</div>' +
@@ -694,10 +809,15 @@ function createApp(opts) {
   btnDefs.forEach(function (b) {
     var el = document.createElement('button');
     el.className = 'btnh';
+    if (b.id) el.id = 'btn-' + b.id;
     el.textContent = b.label;
     el.addEventListener('click', function () {
       this.blur();
-      b.onClick(el);
+      if (b.id === 'follow') { followToggle(); return; }
+      if (b.id === 'orbit') { orbitToggle(); return; }
+      if (b.id === 'view') { camReset(); return; }
+      if (b.id === 'help') { toggleHelp(); return; }
+      if (b.onClick) b.onClick(el);
     });
     hudBtns.appendChild(el);
     btnEls[b.id] = el;
@@ -768,7 +888,7 @@ function createApp(opts) {
   }
 
   var U_LIGHT = ['uProj','uView','uModel','uNrm','uLightVP'];
-  var U_MAT = ['uColor','uSpec','uShin','uEmis','uAlpha','uSunDir','uSunCol','uSkyCol','uGndCol','uCamPos','uFogCol','uFogDen','uShadow','uTexel','uShadowOn','uMap','uUseTex','uCut','uMetal','uMud','uZenith','uHorizon','uMudCol'];
+  var U_MAT = ['uColor','uSpec','uShin','uEmis','uAlpha','uSunDir','uSunCol','uSkyCol','uGndCol','uFillDir','uFillCol','uCamPos','uFogCol','uFogDen','uShadow','uTexel','uShadowOn','uMap','uUseTex','uCut','uMetal','uMud','uCoat','uRough','uZenith','uHorizon','uGndBnc','uMudCol'];
   var A_OBJ = ['aPos','aNor','aUV'];
 
   var VS_OBJ = [
@@ -810,7 +930,7 @@ function createApp(opts) {
     '  if (uShadowOn < 0.5) return 1.0;',
     '  vec3 lp = vLP.xyz / vLP.w * 0.5 + 0.5;',
     '  if (lp.x < 0.02 || lp.x > 0.98 || lp.y < 0.02 || lp.y > 0.98 || lp.z > 0.999) return 1.0;',
-    '  float bias = 0.0017 + 0.0024 * (1.0 - ndl);',
+    '  float bias = 0.00045 + 0.0011 * (1.0 - ndl);',
     '  float sum = 0.0;',
     '  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {',
     '    float d = unpackD(texture2D(uShadow, lp.xy + vec2(float(i), float(j)) * uTexel));',
@@ -829,23 +949,29 @@ function createApp(opts) {
     'varying vec3 vW; varying vec3 vN; varying vec2 vUV; varying vec4 vLP;',
     'uniform vec3 uColor; uniform vec3 uSpec; uniform float uShin; uniform vec3 uEmis; uniform float uAlpha;',
     'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uSkyCol; uniform vec3 uGndCol;',
+    'uniform vec3 uFillDir; uniform vec3 uFillCol;',
     'uniform vec3 uCamPos; uniform vec3 uFogCol; uniform float uFogDen;',
     'uniform sampler2D uShadow; uniform float uTexel; uniform float uShadowOn;',
     'uniform sampler2D uMap; uniform float uUseTex; uniform float uCut;',
-    'uniform float uMetal; uniform float uMud;',
-    'uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uMudCol;'
+    'uniform float uMetal; uniform float uMud; uniform float uCoat; uniform float uRough;',
+    'uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uGndBnc; uniform vec3 uMudCol;'
   ].join('\n');
 
-  var FS_LIGHT = FS_HEAD + '\n' + SHADOW_CHUNK + '\n' + [
+  var ENV_FN = [
     'vec3 envAt(vec3 r){',
     '  float up = clamp(r.y * 0.62 + 0.10, 0.0, 1.0);',
     '  vec3 sky = mix(uHorizon, uZenith, pow(up, 0.8));',
-    '  vec3 gnd = mix(uHorizon * 0.40, uHorizon * 0.30, clamp(-r.y * 2.0, 0.0, 1.0));',
+    '  vec3 gnd = mix(uHorizon * 0.42, uGndBnc, clamp(-r.y * 2.0, 0.0, 1.0));',
     '  vec3 e = mix(gnd, sky, step(0.0, r.y));',
     '  float sd = max(dot(r, uSunDir), 0.0);',
-    '  e += uSunCol * pow(sd, 48.0) * 1.35;',
+    '  e += uSunCol * pow(sd, 600.0) * 2.4;',
+    '  e += uSunCol * pow(sd, 6.0) * 0.06;',
     '  return e;',
-    '}',
+    '}'
+  ].join('\n');
+
+  var FS_LIGHT = FS_HEAD + '\n' + SHADOW_CHUNK + '\n' + ENV_FN + '\n' + [
+    'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }',
     'void main(){',
     '  vec4 texc = vec4(1.0); float alpha = uAlpha;',
     '  if (uUseTex > 0.5) { texc = texture2D(uMap, vUV); if (texc.a < uCut) discard; alpha *= texc.a; }',
@@ -855,52 +981,67 @@ function createApp(opts) {
     '  float dif = max(ndl, 0.0);',
     '  float sh = shadowF(ndl);',
     '  vec3 hemi = mix(uGndCol, uSkyCol, N.y * 0.5 + 0.5);',
+    '  float dif2 = max(dot(N, uFillDir), 0.0);',
+    '  /* 漆面微噪声（橘皮）：世界空间哈希 */',
+    '  float gr = fract(sin(dot(floor(vW * 22.0), vec3(127.1, 311.7, 74.7))) * 43758.5);',
     '  /* 泥污：低处溅泥 + 细碎色斑 */',
     '  float nz = fract(sin(dot(floor(vW.xz * 4.0) + floor(vec2(vW.y * 7.0)), vec2(127.1, 311.7))) * 43758.5);',
     '  float mud = uMud * clamp((0.72 - vW.y) * 1.35, 0.0, 1.0) * (0.55 + 0.45 * nz);',
-    '  vec3 albedo = mix(uColor * texc.rgb, uMudCol, mud);',
-    '  /* 程序化环境反射 + 菲涅尔 */',
+    '  vec3 albedo = mix(uColor * texc.rgb * (0.955 + 0.09 * gr), uMudCol, mud);',
+    '  /* 程序化环境反射 + 菲涅尔（rough 钝化） */',
     '  vec3 R = reflect(-V, N);',
-    '  vec3 env = envAt(R);',
-    '  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);',
+    '  vec3 env = envAt(normalize(mix(R, N, uRough * 0.6)));',
+    '  float fres = pow(1.0 - max(dot(N, V), 0.0), mix(3.0, 1.6, uRough));',
     '  vec3 H = normalize(uSunDir + V);',
-    '  float sp = pow(max(dot(N, H), 0.0), uShin) * dif;',
+    '  float shp = mix(1.0, 0.22, uRough);',
+    '  float sp = pow(max(dot(N, H), 0.0), max(uShin * shp, 1.0)) * dif;',
+    '  float coat = pow(max(dot(N, H), 0.0), 320.0) * dif * uCoat;',
+    '  vec3 H2 = normalize(uFillDir + V);',
+    '  float sp2 = pow(max(dot(N, H2), 0.0), max(uShin * shp, 1.0)) * dif2;',
     '  float metal = uMetal;',
     '  float kd = 1.0 - metal * 0.72;',
     '  vec3 col =',
-    '    albedo * kd * (hemi + vec3(0.045))',
+    '    albedo * kd * (hemi + vec3(0.040))',
+    '    + albedo * kd * uFillCol * dif2 * 0.30',
     '    + albedo * kd * uSunCol * dif * sh',
-    '    + env * (metal * (0.50 + 0.38 * dif * sh) + fres * 0.30) * (0.35 + 0.65 * metal + 0.35 * fres)',
+    '    + env * (metal * (0.52 + 0.36 * dif * sh) + fres * 0.30 * mix(1.0, 0.35, uRough)) * (0.35 + 0.65 * metal + 0.35 * fres)',
     '    + uSpec * uSunCol * sp * sh * 0.9',
+    '    + uSpec * uFillCol * sp2 * 0.35',
+    '    + uSunCol * coat * sh',
     '    + uEmis;',
+    '  /* 边缘光（天空冷色，克制） */',
+    '  float rim = pow(1.0 - max(dot(N, V), 0.0), 4.0);',
+    '  col += uSkyCol * rim * (0.06 + 0.22 * metal) * (0.4 + 0.6 * dif);',
     '  float dist = length(uCamPos - vW);',
     '  float fog = 1.0 - exp(-uFogDen * uFogDen * dist * dist);',
     '  col = mix(col, uFogCol, fog);',
-    '  gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(0.4545)), alpha);',
+    '  gl_FragColor = vec4(pow(aces(max(col, vec3(0.0))), vec3(0.4545)), alpha);',
     '}'
   ].join('\n');
 
   var FS_GROUND = FS_HEAD + '\n' + [
-    'uniform sampler2D uDetail; uniform sampler2D uDecal; uniform float uDetScale; uniform float uDecScale;',
+    'uniform sampler2D uDetail; uniform sampler2D uDecal; uniform float uDetScale; uniform float uDecScale; uniform float uFocus;',
     SHADOW_CHUNK,
+    'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }',
     'void main(){',
     '  vec3 N = normalize(vN);',
     '  float dTex = texture2D(uDetail, vW.xz * uDetScale).r;',
-    '  vec3 albedo = uColor * (0.5 + 1.0 * (dTex - 0.5));',
+    '  float dTex2 = texture2D(uDetail, vW.xz * uDetScale * 5.3 + 0.37).r;',
+    '  vec3 albedo = uColor * (0.72 + 0.32 * (dTex - 0.5) + 0.12 * (dTex2 - 0.5));',
     '  vec4 dec = texture2D(uDecal, vW.xz * uDecScale + 0.5);',
     '  albedo = mix(albedo, pow(dec.rgb, vec3(2.2)), dec.a);',
     '  float ndl = dot(N, uSunDir);',
     '  float dif = max(ndl, 0.0);',
     '  float sh = shadowF(ndl);',
     '  vec3 hemi = mix(uGndCol, uSkyCol, N.y * 0.5 + 0.5);',
-    '  vec3 V = normalize(uCamPos - vW);',
-    '  vec3 H = normalize(uSunDir + V);',
-    '  float sp = pow(max(dot(N, H), 0.0), uShin) * dif;',
-    '  vec3 col = albedo * (hemi + vec3(0.055)) + albedo * uSunCol * dif * sh + uSpec * uSunCol * sp * sh * 0.9;',
+    '  vec3 col = albedo * (hemi + vec3(0.050)) + albedo * uSunCol * dif * sh;',
+    '  /* 展示场暗角：聚焦主体 */',
+    '  float dcen = length(vW.xz);',
+    '  col *= 1.0 - 0.24 * smoothstep(16.0, 62.0, dcen);',
     '  float dist = length(uCamPos - vW);',
     '  float fog = 1.0 - exp(-uFogDen * uFogDen * dist * dist);',
     '  col = mix(col, uFogCol, fog);',
-    '  gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(0.4545)), 1.0);',
+    '  gl_FragColor = vec4(pow(aces(max(col, vec3(0.0))), vec3(0.4545)), 1.0);',
     '}'
   ].join('\n');
 
@@ -931,14 +1072,25 @@ function createApp(opts) {
     '#endif',
     'varying vec3 vDir;',
     'uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uSunDir; uniform vec3 uSunCol;',
+    'float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+    'float vno(vec2 p){',
+    '  vec2 i = floor(p), f = fract(p);',
+    '  vec2 u = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y);',
+    '}',
     'void main(){',
     '  vec3 d = normalize(vDir);',
     '  float h = clamp(d.y * 1.5 + 0.1, 0.0, 1.0);',
     '  vec3 col = mix(uHorizon, uZenith, pow(h, 0.85));',
+    '  /* 淡积云：两 octave 值噪声沿视线方向投影 */',
+    '  vec2 cp = d.xz / max(d.y + 0.16, 0.06);',
+    '  float cl = vno(cp * 0.55 + vec2(11.0, 7.0)) * 0.62 + vno(cp * 1.7 + vec2(3.0, 5.0)) * 0.38;',
+    '  float cloud = smoothstep(0.58, 0.82, cl) * smoothstep(0.02, 0.24, d.y) * 0.30;',
+    '  col = mix(col, mix(vec3(0.92, 0.93, 0.95), vec3(1.02, 1.01, 0.99), cl), cloud);',
     '  float sd = max(dot(d, uSunDir), 0.0);',
-    '  col += uSunCol * (pow(sd, 700.0) * 1.2 + pow(sd, 8.0) * 0.10);',
+    '  col += uSunCol * (pow(sd, 900.0) * 2.4 + pow(sd, 8.0) * 0.12 + pow(sd, 2.0) * 0.03);',
     '  if (d.y < 0.0) col = mix(col, uHorizon * 0.92, clamp(-d.y * 8.0, 0.0, 1.0));',
-    '  gl_FragColor = vec4(pow(col, vec3(0.4545)), 1.0);',
+    '  gl_FragColor = vec4(pow(max(col, vec3(0.0)), vec3(0.4545)), 1.0);',
     '}'].join('\n');
 
   var VS_PART = [
@@ -971,7 +1123,7 @@ function createApp(opts) {
   var pBelt   = program(VS_BELT, FS_LIGHT, U_LIGHT.concat(U_MAT, ['uBelt','uBeltCfg']), ['aPos','aNor','aT']);
   var pDepth  = program(VS_OBJ,  FS_PACK,  U_LIGHT, A_OBJ);
   var pDepthBelt = program(VS_BELT, FS_PACK, U_LIGHT.concat(['uBelt','uBeltCfg']), ['aPos','aNor','aT']);
-  var pGround = program(VS_OBJ,  FS_GROUND, U_LIGHT.concat(U_MAT, ['uDetail','uDecal','uDetScale','uDecScale']), A_OBJ);
+  var pGround = program(VS_OBJ,  FS_GROUND, U_LIGHT.concat(U_MAT, ['uDetail','uDecal','uDetScale','uDecScale','uFocus']), A_OBJ);
   var pSky    = program(VS_SKY,  FS_SKY,   ['uInvVP','uCamPos','uZenith','uHorizon','uSunDir','uSunCol'], ['aPos']);
   var pPart   = program(VS_PART, FS_PART,  ['uProj','uView','uPtH'], ['aP','aC']);
 
@@ -995,28 +1147,28 @@ function createApp(opts) {
 
   /* ---------- 环境纹理 ---------- */
   var detCv = document.createElement('canvas');
-  detCv.width = detCv.height = 256;
+  detCv.width = detCv.height = 512;
   (function () {
     var c = detCv.getContext('2d');
-    c.fillStyle = '#847760'; c.fillRect(0, 0, 256, 256);
-    for (var i = 0; i < 900; i++) {
-      var g = 90 + Math.random() * 90;
-      c.fillStyle = 'rgba(' + (g|0) + ',' + ((g*0.92)|0) + ',' + ((g*0.75)|0) + ',' + (0.12 + Math.random()*0.25) + ')';
-      var r = 1 + Math.random() * 2.6;
+    c.fillStyle = '#847760'; c.fillRect(0, 0, 512, 512);
+    for (var i = 0; i < 3400; i++) {
+      var g = 88 + Math.random() * 92;
+      c.fillStyle = 'rgba(' + (g|0) + ',' + ((g*0.92)|0) + ',' + ((g*0.75)|0) + ',' + (0.10 + Math.random()*0.26) + ')';
+      var r = 0.8 + Math.random() * 2.4;
       c.beginPath();
-      c.arc(Math.random()*256, Math.random()*256, r, 0, 7);
+      c.arc(Math.random()*512, Math.random()*512, r, 0, 7);
       c.fill();
     }
-    for (i = 0; i < 40; i++) {
-      c.fillStyle = 'rgba(60,52,40,' + (0.08 + Math.random()*0.1) + ')';
+    for (i = 0; i < 130; i++) {
+      c.fillStyle = 'rgba(58,50,38,' + (0.06 + Math.random()*0.10) + ')';
       c.beginPath();
-      c.arc(Math.random()*256, Math.random()*256, 8 + Math.random()*26, 0, 7);
+      c.arc(Math.random()*512, Math.random()*512, 8 + Math.random()*30, 0, 7);
       c.fill();
     }
   })();
   var texDetail = canvasTex(gl, detCv, true, false);
 
-  var DEC_SIZE = 1024, DEC_WORLD = opts.decalWorld || 120;
+  var DEC_SIZE = 1024, DEC_WORLD = opts.decalWorld || 140;
   var decCv = document.createElement('canvas');
   decCv.width = decCv.height = DEC_SIZE;
   var decCtx = decCv.getContext('2d');
@@ -1027,9 +1179,9 @@ function createApp(opts) {
   blobCv.width = blobCv.height = 128;
   (function () {
     var c = blobCv.getContext('2d');
-    var g = c.createRadialGradient(64, 64, 6, 64, 64, 62);
-    g.addColorStop(0, 'rgba(255,255,255,0.85)');
-    g.addColorStop(0.65, 'rgba(255,255,255,0.4)');
+    var g = c.createRadialGradient(64, 64, 4, 64, 64, 62);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0.55)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
@@ -1037,6 +1189,7 @@ function createApp(opts) {
   var texBlob = canvasTex(gl, blobCv, false, true);
 
   var texLabel = makeLabelTex(gl, opts.badge || '', opts.badgeSub || null);
+  var texWarn = makeWarnTex(gl);
 
   /* ---------- 地面覆盖层 ---------- */
   function decUV(wx, wz) {
@@ -1094,8 +1247,6 @@ function createApp(opts) {
     gBlob.i.push(0, 1, 2, 0, 2, 3);
   })();
   var meshBlob = makeMesh(gl, gBlob);
-  var blobMat = { color: [0.02,0.02,0.02], spec: [0,0,0], shin: 1, emis: [0,0,0], alpha: 0.4, tex: texBlob, cut: 0.02 };
-  var blobState = { on: false, x: 0, z: 0, h: 0, w: 3.4, l: 2.1 };
 
   /* 默认道具：土堆/岩石/锥桶/木箱/远山 */
   var MOUND = opts.mound || null;
@@ -1127,8 +1278,8 @@ function createApp(opts) {
       var gc = new Geo(), gw = new Geo();
       cones.forEach(function (p) {
         var m = T(p[0], 0, p[1]);
-        gc.cyl(m4mul(m, T(0, 0.36, 0)), 0.025, 0.155, 0.72, 14, true);
-        gw.cyl(m4mul(m, T(0, 0.42, 0)), 0.108, 0.118, 0.1, 14, false);
+        gc.cyl(m4mul(m, T(0, 0.36, 0)), 0.155, 0.025, 0.72, 14, true);
+        gw.cyl(m4mul(m, T(0, 0.42, 0)), 0.089, 0.071, 0.1, 14, false);
         gw.box(m4mul(m, T(0, 0.02, 0)), 0.21, 0.022, 0.21);
       });
       props.cones = makeMesh(gl, gc);
@@ -1154,6 +1305,12 @@ function createApp(opts) {
       props.hills = makeMesh(gl, gh);
     }
   })();
+  var M_MOUND = Mat(opts.moundColor || 0x61533e, [0.02,0.02,0.02], 6);
+  var M_ROCK = Mat(0x8a8880, [0.05,0.05,0.05], 10);
+  var M_CONE = Mat(0xd8571e, [0.2,0.08,0.03], 24);
+  var M_WHITE = Mat(0xd8d8d8, [0.2,0.2,0.2], 20);
+  var M_WOOD = Mat(0xa87b4a, [0.03,0.03,0.03], 8);
+  var M_HILL = Mat(0x565c4a, [0.01,0.01,0.01], 4);
 
   /* ---------- 相机 ---------- */
   var cam = {
@@ -1161,19 +1318,23 @@ function createApp(opts) {
     yawT: 0, pitchT: 0.3, distT: 10.5,
     tx: 0, tz: 0, ty: 2.1
   };
-  var isTouchCam = global.matchMedia('(pointer: coarse)').matches;
+  function framing() { return Math.max(1, 1.34 * innerHeight / innerWidth); }
   if (opts.cam) {
     cam.yaw = cam.yawT = opts.cam.yaw !== undefined ? opts.cam.yaw : 0;
     cam.pitch = cam.pitchT = opts.cam.pitch || 0.3;
-    cam.dist = cam.distT = (opts.cam.dist || 10.5) * (isTouchCam ? 1.6 : 1);
+    cam.dist = cam.distT = (opts.cam.dist || 10.5);
+    cam.ty = opts.cam.ty !== undefined ? opts.cam.ty : 2.1;
   }
-  var follow = opts.follow !== false;
+  var follow = false;
+  var orbit = false;
   var pointers = {};
   var lastPinch = 0;
+  function userCam() { if (orbit) orbitToggle(); }
   canvas.addEventListener('pointerdown', function (e) {
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     canvas.classList.add('drag');
+    userCam();
     var ids = Object.keys(pointers);
     if (ids.length === 2) {
       var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -1186,13 +1347,13 @@ function createApp(opts) {
     var ids = Object.keys(pointers);
     if (ids.length === 1) {
       cam.yawT -= (e.clientX - p.x) * 0.0056;
-      cam.pitchT = clamp(cam.pitchT + (e.clientY - p.y) * 0.0045, 0.05, 1.32);
+      cam.pitchT = clamp(cam.pitchT + (e.clientY - p.y) * 0.0045, 0.04, 1.32);
     }
     p.x = e.clientX; p.y = e.clientY;
     if (ids.length === 2) {
       var a = pointers[ids[0]], b = pointers[ids[1]];
       var d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (lastPinch > 0) cam.distT = clamp(cam.distT * (lastPinch / Math.max(d, 1)), 4.5, 40);
+      if (lastPinch > 0) cam.distT = clamp(cam.distT * (lastPinch / Math.max(d, 1)), 4.5, 42);
       lastPinch = d;
     }
   });
@@ -1205,7 +1366,8 @@ function createApp(opts) {
   canvas.addEventListener('pointercancel', ptrUp);
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
-    cam.distT = clamp(cam.distT * Math.exp(e.deltaY * 0.0011), 4.5, 40);
+    userCam();
+    cam.distT = clamp(cam.distT * Math.exp(e.deltaY * 0.0011), 4.5, 42);
   }, { passive: false });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
@@ -1213,16 +1375,27 @@ function createApp(opts) {
     if (opts.cam) {
       cam.yawT = opts.cam.yaw !== undefined ? opts.cam.yaw : 0;
       cam.pitchT = opts.cam.pitch || 0.3;
-      cam.distT = opts.cam.dist || 10.5;
+      cam.distT = (opts.cam.dist || 10.5);
     }
-    follow = opts.follow !== false;
-    var bf = document.getElementById('btnFollow');
-    if (bf) bf.classList.toggle('on', follow);
+    if (orbit) orbitToggle();
+    if (opts.followTarget) {
+      var target = opts.followTarget();
+      cam.tx = target[0]; cam.tz = target[1];
+    }
+    if (opts.onViewReset) opts.onViewReset();
+  }
+  function followToggle() {
+    follow = !follow;
+    if (btnEls.follow) btnEls.follow.classList.toggle('on', follow);
+  }
+  function orbitToggle() {
+    orbit = !orbit;
+    if (btnEls.orbit) btnEls.orbit.classList.toggle('on', orbit);
   }
 
   /* ---------- 输入 ---------- */
   var key = { f: 0, b: 0, l: 0, r: 0 };
-  var extraKey = opts.extraKeys || {}; /* code -> k */
+  var extraKey = opts.extraKeys || {};
   function manualCancel() { if (opts.onManual) opts.onManual(); }
   function stopAll() {
     for (var k in key) key[k] = 0;
@@ -1247,6 +1420,8 @@ function createApp(opts) {
     if (e.code === 'Space') { stopAll(); e.preventDefault(); return; }
     if (e.code === 'Enter' && opts.onEnter) { opts.onEnter(); e.preventDefault(); return; }
     if (e.code === 'KeyC') { followToggle(); return; }
+    if (e.code === 'KeyO') { orbitToggle(); return; }
+    if (e.code === 'KeyV') { camReset(); return; }
     if (e.code === 'KeyH') { toggleHelp(); return; }
     if (opts.onKey) opts.onKey(e.code);
   });
@@ -1278,22 +1453,8 @@ function createApp(opts) {
     btn.addEventListener('lostpointercapture', up);
   });
 
-  /* 「跟随镜头」按钮（可选） */
-  var btnFollow = document.getElementById('btnFollow');
-  function followToggle() {
-    follow = !follow;
-    if (btnFollow) btnFollow.classList.toggle('on', follow);
-  }
-  if (opts.followBtn && btnFollow) {
-    btnFollow.style.display = '';
-    btnFollow.classList.add('on');
-    btnFollow.addEventListener('click', function () { this.blur(); followToggle(); });
-  } else if (btnFollow) {
-    btnFollow.style.display = 'none';
-  }
-
   /* ---------- 粒子 ---------- */
-  var PMAX = 340;
+  var PMAX = 360;
   var parts = [];
   var partBufP = new Float32Array(PMAX * 4);
   var partBufC = new Float32Array(PMAX * 4);
@@ -1317,23 +1478,30 @@ function createApp(opts) {
   }
 
   /* ---------- 渲染 ---------- */
-  var FOV = rad(52);
+  var FOV = rad(50);
   var proj = m4ident(), view = m4ident(), lightVP = m4ident(), invVP = m4ident();
   var vpTemp = m4ident();
   var SUN_DIR = (function () {
-    var v = opts.sun || [0.42, 0.72, 0.32];
+    var v = opts.sun || [0.42, 0.74, 0.34];
     var l = Math.hypot(v[0], v[1], v[2]);
     return [v[0]/l, v[1]/l, v[2]/l];
   })();
-  var SUN_COL = lin(opts.sunColor || 0xffe8c0).map(function (c) { return c * 1.28; });
-  var SKY_COL = lin(0x9db8d8).map(function (c) { return c * 0.62; });
-  var GND_COL = lin(0x6b5f4c).map(function (c) { return c * 0.62; });
-  var FOG_COL = lin(0xd3dade);
-  var ZEN_COL = lin(0x5a83b8);
-  var HOR_COL = lin(0xd3dade);
+  var FILL_DIR = (function () {
+    var v = opts.fill || [-0.55, 0.30, -0.62];
+    var l = Math.hypot(v[0], v[1], v[2]);
+    return [v[0]/l, v[1]/l, v[2]/l];
+  })();
+  var SUN_COL = lin(opts.sunColor || 0xfff0d6).map(function (c) { return c * 1.34; });
+  var FILL_COL = lin(0x9db4d6).map(function (c) { return c * 0.9; });
+  var SKY_COL = lin(0x9cb6d4).map(function (c) { return c * 0.64; });
+  var GND_COL = lin(0x6b5f4c).map(function (c) { return c * 0.64; });
+  var FOG_COL = lin(0xd8dcdf);
+  var ZEN_COL = lin(0x4d79b4);
+  var HOR_COL = lin(0xdfe3e6);
+  var GND_BNC = lin(0x7a6a52).map(function (c) { return c * 0.55; });
   var MUD_COL = lin(0x5c4c38);
-  var FOG_DEN = 0.0105;
-  var dirtCol = lin(opts.dirt || 0x6d5f49);
+  var FOG_DEN = 0.005;
+  var dirtCol = lin(opts.dirt || 0x918b7e);
 
   var curProg = null;
   function use(prog) { if (curProg !== prog) { gl.useProgram(prog.p); curProg = prog; } }
@@ -1346,6 +1514,10 @@ function createApp(opts) {
     gl.uniform3fv(prog.u.uSunCol, SUN_COL);
     gl.uniform3fv(prog.u.uSkyCol, SKY_COL);
     gl.uniform3fv(prog.u.uGndCol, GND_COL);
+    if (prog.u.uFillDir) {
+      gl.uniform3fv(prog.u.uFillDir, FILL_DIR);
+      gl.uniform3fv(prog.u.uFillCol, FILL_COL);
+    }
     gl.uniform3fv(prog.u.uCamPos, [eye[0], eye[1], eye[2]]);
     gl.uniform3fv(prog.u.uFogCol, FOG_COL);
     gl.uniform1f(prog.u.uFogDen, FOG_DEN);
@@ -1355,11 +1527,13 @@ function createApp(opts) {
     if (prog.u.uMetal) {
       gl.uniform3fv(prog.u.uZenith, ZEN_COL);
       gl.uniform3fv(prog.u.uHorizon, HOR_COL);
+      gl.uniform3fv(prog.u.uGndBnc, GND_BNC);
       gl.uniform3fv(prog.u.uMudCol, MUD_COL);
     }
   }
   function drawMat(prog, mesh, mat, model) {
     if (!mesh || !mat) return;
+    use(prog); /* 每次绘制前确保 program 绑定正确（dynDraw 切换 pBelt 后再画轮组等场景） */
     bindMesh(prog, mesh);
     gl.uniformMatrix4fv(prog.u.uModel, false, model);
     gl.uniformMatrix3fv(prog.u.uNrm, false, n3(model, _nbuf));
@@ -1371,6 +1545,8 @@ function createApp(opts) {
     if (prog.u.uMetal) {
       gl.uniform1f(prog.u.uMetal, mat.metal === undefined ? 0.1 : mat.metal);
       gl.uniform1f(prog.u.uMud, mat.mud === undefined ? 0.12 : mat.mud);
+      gl.uniform1f(prog.u.uCoat, mat.coat || 0);
+      gl.uniform1f(prog.u.uRough, mat.rough === undefined ? 0.35 : mat.rough);
     }
     if (mat.tex) {
       gl.activeTexture(gl.TEXTURE1);
@@ -1384,7 +1560,7 @@ function createApp(opts) {
     gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, 0);
   }
   var eye = [0, 0, 0];
-  var sceneRoot = null, sceneDyn = null, sceneGlassRoot = null;
+  var sceneRoot = null, sceneDyn = null;
 
   function drawNodeMeshes(node, prog) {
     if (node.meshes) {
@@ -1427,6 +1603,7 @@ function createApp(opts) {
       n++;
     }
     gl.useProgram(pPart.p);
+    curProg = pPart;
     gl.uniformMatrix4fv(pPart.u.uProj, false, proj);
     gl.uniformMatrix4fv(pPart.u.uView, false, view);
     gl.uniform1f(pPart.u.uPtH, canvas.height / (2 * Math.tan(FOV / 2)));
@@ -1445,6 +1622,26 @@ function createApp(opts) {
   gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
 
+  /* 接触阴影（多层） */
+  var contacts = null;
+  function drawContacts() {
+    if (!contacts) return;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    use(pMain);
+    setLightU(pMain);
+    for (var i = 0; i < contacts.length; i++) {
+      var c = contacts[i];
+      var mat = { color: [0.015,0.014,0.012], spec: [0,0,0], shin: 1, emis: [0,0,0],
+                  alpha: c[5], tex: texBlob, cut: 0.02, metal: 0, mud: 0, coat: 0, rough: 1 };
+      var m = m4chain(T(c[0], 0.012 + i * 0.001, c[1]), RY(c[2]), S(c[3], 1, c[4]));
+      drawMat(pMain, meshBlob, mat, m);
+    }
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
   function renderShadow() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
     gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
@@ -1453,10 +1650,10 @@ function createApp(opts) {
     gl.enable(gl.DEPTH_TEST);
     var c = opts.shadowCenter || function () { return [0, 1.2, 0]; };
     var ctr = c();
-    var eyeP = [ctr[0] + SUN_DIR[0] * 42, ctr[1] + SUN_DIR[1] * 42, ctr[2] + SUN_DIR[2] * 42];
+    var eyeP = [ctr[0] + SUN_DIR[0] * 44, ctr[1] + SUN_DIR[1] * 44, ctr[2] + SUN_DIR[2] * 44];
     m4lookAt(eyeP, ctr, [0, 1, 0], view);
     var half = opts.shadowHalf || 12;
-    m4ortho(-half, half, -half, half, 2, 90, proj);
+    m4ortho(-half, half, -half, half, 2, 95, proj);
     m4mul(proj, view, lightVP);
     use(pDepth);
     gl.uniformMatrix4fv(pDepth.u.uProj, false, proj);
@@ -1492,7 +1689,8 @@ function createApp(opts) {
   function renderMain() {
     resize();
     gl.viewport(0, 0, canvas.width, canvas.height);
-    m4persp(FOV, canvas.width / Math.max(canvas.height, 1), 0.3, 400, proj);
+    m4persp(FOV, canvas.width / Math.max(canvas.height, 1), 0.3, 420, proj);
+    if (orbit) cam.yawT += frameDt * 0.115;
     var k = Math.min(1, frameDt * 7);
     cam.yaw = lerp(cam.yaw, cam.yawT, k);
     cam.pitch = lerp(cam.pitch, cam.pitchT, k);
@@ -1504,9 +1702,10 @@ function createApp(opts) {
     }
     var ty = cam.ty;
     var cp = Math.cos(cam.pitch), sp2 = Math.sin(cam.pitch);
-    eye[0] = cam.tx + cam.dist * cp * Math.cos(cam.yaw);
-    eye[1] = ty + cam.dist * sp2;
-    eye[2] = cam.tz + cam.dist * cp * Math.sin(cam.yaw);
+    var distance = cam.dist * framing() * (cam.scale || 1);
+    eye[0] = cam.tx + distance * cp * Math.cos(cam.yaw);
+    eye[1] = ty + distance * sp2;
+    eye[2] = cam.tz + distance * cp * Math.sin(cam.yaw);
     if (eye[1] < 0.4) eye[1] = 0.4;
     m4lookAt(eye, [cam.tx, ty, cam.tz], [0, 1, 0], view);
     m4mul(proj, view, vpTemp);
@@ -1538,14 +1737,17 @@ function createApp(opts) {
     /* 地面 */
     use(pGround);
     setLightU(pGround);
+    gl.uniformMatrix4fv(pGround.u.uModel, false, m4ident());
+    gl.uniformMatrix3fv(pGround.u.uNrm, false, n3(m4ident()));
     gl.uniform3fv(pGround.u.uColor, dirtCol);
     gl.uniform3fv(pGround.u.uSpec, [0.02, 0.02, 0.02]);
     gl.uniform1f(pGround.u.uShin, 6);
     gl.uniform3fv(pGround.u.uEmis, [0, 0, 0]);
     gl.uniform1f(pGround.u.uAlpha, 1);
     gl.uniform1f(pGround.u.uUseTex, 0);
-    gl.uniform1f(pGround.u.uDetScale, 0.25);
+    gl.uniform1f(pGround.u.uDetScale, 0.22);
     gl.uniform1f(pGround.u.uDecScale, 1 / DEC_WORLD);
+    gl.uniform1f(pGround.u.uFocus, 1);
     gl.uniform1i(pGround.u.uDetail, 2);
     gl.uniform1i(pGround.u.uDecal, 3);
     gl.activeTexture(gl.TEXTURE2);
@@ -1555,28 +1757,12 @@ function createApp(opts) {
     bindMesh(pGround, meshGround);
     gl.drawElements(gl.TRIANGLES, meshGround.n, gl.UNSIGNED_SHORT, 0);
 
-    /* 柔影 */
-    if (blobState.on) {
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
-      use(pMain);
-      setLightU(pMain);
-      var blobM = m4chain(T(blobState.x, 0.015, blobState.z), RY(blobState.h), S(blobState.w, 1, blobState.l));
-      drawMat(pMain, meshBlob, blobMat, blobM);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-    }
+    /* 接触阴影（多层） */
+    drawContacts();
 
     /* 道具 + 车辆 */
     use(pMain);
     setLightU(pMain);
-    var M_MOUND = Mat(opts.moundColor || 0x61533e, [0.02,0.02,0.02], 6);
-    var M_ROCK = Mat(0x8a8880, [0.05,0.05,0.05], 10);
-    var M_CONE = Mat(0xd8571e, [0.2,0.08,0.03], 24);
-    var M_WHITE = Mat(0xd8d8d8, [0.2,0.2,0.2], 20);
-    var M_WOOD = Mat(0xa87b4a, [0.03,0.03,0.03], 8);
-    var M_HILL = Mat(0x565c4a, [0.01,0.01,0.01], 4);
     drawMat(pMain, props.mound, M_MOUND, m4ident());
     drawMat(pMain, props.rocks, M_ROCK, m4ident());
     drawMat(pMain, props.cones, M_CONE, m4ident());
@@ -1621,7 +1807,7 @@ function createApp(opts) {
     t: function () { return perfT; },
     dt: function () { return frameDt; },
     setScene: function (root, dynFn) { sceneRoot = root; sceneDyn = dynFn; },
-    setBlob: function (on, x, z, h, w, l) { blobState.on = !!on; if (on) { blobState.x = x; blobState.z = z; blobState.h = h; blobState.w = w; blobState.l = l; } },
+    setContacts: function (list) { contacts = list; },
     setFollowTarget: function (fn) { opts.followTarget = fn; },
     setShadowCenter: function (fn) { opts.shadowCenter = fn; },
     spawnP: spawnP,
@@ -1636,19 +1822,21 @@ function createApp(opts) {
     pBelt: pBelt,
     pDepth: pDepth,
     pDepthBelt: pDepthBelt,
-    prog: program,
     makeMesh: function (g) { return makeMesh(gl, g); },
     makeBeltMesh: function (g) { return makeBeltMesh(gl, g); },
     Node: Node,
     Mat: Mat,
     makeLabelTex: function (t, s) { return makeLabelTex(gl, t, s); },
+    makeWarnTex: function () { return makeWarnTex(gl); },
     texLabel: texLabel,
+    texWarn: texWarn,
     makeStripeTex: function () { return makeStripeTex(gl); },
     camReset: camReset,
     useProg: use,
     setLightU: setLightU,
     setBtnOn: function (id, on) { if (btnEls[id]) btnEls[id].classList.toggle('on', !!on); },
-    isDemoOn: function () { return demoOn; },
+    setOrbit: function (on) { if (!!orbit !== !!on) orbitToggle(); },
+    setFollow: function (on) { if (!!follow !== !!on) followToggle(); },
     /* 调试/测试：手动步进一帧 */
     step: function (dt) {
       frameDt = dt || 0.016;
@@ -1658,21 +1846,23 @@ function createApp(opts) {
       renderMain();
     }
   };
-  var demoOn = false;
-  app.setDemo = function (on) { demoOn = !!on; if (btnEls.demo) btnEls.demo.classList.toggle('on', demoOn); };
 
   /* 供自动化测试/调试使用 */
-  global.__v3d = app;
+  global.__v3d2 = app;
 
   app.start = function () {
     resize();
+    if (opts.followTarget) {
+      var target = opts.followTarget();
+      cam.tx = target[0]; cam.tz = target[1];
+      app.setFollow(true);
+    }
     requestAnimationFrame(frame);
   };
   return app;
 }
 
-/* 液压缸：A、B 两点间绘制缸筒+镀铬杆（unitCyl/unitSph 为单位网格） */
-var _cylM = null, _dirV = [0,0,0];
+/* 两点定向矩阵（A 为起点，d 单位方向，sx/sy/sz 三轴缩放；Y 对齐 d） */
 function axisMat(A, d, sx, sy, sz, o) {
   var rx = 0, ry = 1, rz = 0;
   if (Math.abs(d[1]) > 0.95) { rx = 1; ry = 0; rz = 0; }
@@ -1685,27 +1875,109 @@ function axisMat(A, d, sx, sy, sz, o) {
   o[12]=A[0]; o[13]=A[1]; o[14]=A[2]; o[15]=1;
   return o;
 }
-function makeCylHelper(unitCyl, unitSph, cylM) {
-  _cylM = cylM;
-  return function (drawOne, A, B, rB, rR) {
+
+/* 液压缸 v2：定长缸筒 barrelL，行程只体现在镀铬活塞杆上。
+   依次画 缸筒→缸盖密封环(大一小圈)→活塞杆→两端球铰耳。 */
+function makeCylHelper2(unitCyl, unitSph, scratchM) {
+  var _dir = [0, 0, 0], _p = [0, 0, 0];
+  return function (drawOne, A, B, rB, rR, barrelL) {
     var dx = B[0]-A[0], dy = B[1]-A[1], dz = B[2]-A[2];
-    var L = Math.hypot(dx, dy, dz)||1;
-    _dirV[0]=dx/L; _dirV[1]=dy/L; _dirV[2]=dz/L;
-    var barrelL = L * 0.58;
-    axisMat(A, _dirV, rB, barrelL, rB, _cylM);
-    drawOne(unitCyl, 'barrel', _cylM);
-    var rodA = [A[0] + _dirV[0] * (barrelL - 0.03), A[1] + _dirV[1] * (barrelL - 0.03), A[2] + _dirV[2] * (barrelL - 0.03)];
-    axisMat(rodA, _dirV, rR, L - barrelL + 0.05, rR, _cylM);
-    drawOne(unitCyl, 'rod', _cylM);
-    axisMat(B, _dirV, rR * 1.5, 0.045, rR * 1.5, _cylM);
-    drawOne(unitSph, 'joint', _cylM);
-    axisMat(A, _dirV, rR * 1.5, 0.045, rR * 1.5, _cylM);
-    drawOne(unitSph, 'joint', _cylM);
+    var L = Math.hypot(dx, dy, dz) || 1;
+    _dir[0]=dx/L; _dir[1]=dy/L; _dir[2]=dz/L;
+    var bl = Math.min(barrelL, L - 0.10);
+    if (bl < L * 0.30) bl = L * 0.30;
+    axisMat(A, _dir, rB, bl, rB, scratchM);
+    for (var i = 0; i < 3; i++) scratchM[12+i] += scratchM[4+i] * 0.5;
+    drawOne(unitCyl, 'barrel', scratchM);
+    _p[0]=A[0]+_dir[0]*(bl-0.026); _p[1]=A[1]+_dir[1]*(bl-0.026); _p[2]=A[2]+_dir[2]*(bl-0.026);
+    axisMat(_p, _dir, rB*1.17, 0.055, rB*1.17, scratchM);
+    for (var i = 0; i < 3; i++) scratchM[12+i] += scratchM[4+i] * 0.5;
+    drawOne(unitCyl, 'gland', scratchM);
+    var rodL = Math.max(L - bl + 0.10, 0.04);
+    _p[0]=A[0]+_dir[0]*(bl-0.055); _p[1]=A[1]+_dir[1]*(bl-0.055); _p[2]=A[2]+_dir[2]*(bl-0.055);
+    axisMat(_p, _dir, rR, rodL, rR, scratchM);
+    for (var i = 0; i < 3; i++) scratchM[12+i] += scratchM[4+i] * 0.5;
+    drawOne(unitCyl, 'rod', scratchM);
+    axisMat(A, _dir, rB*1.42, 0.062, rB*1.42, scratchM);
+    drawOne(unitSph, 'eye', scratchM);
+    axisMat(B, _dir, rR*2.0, 0.062, rR*2.0, scratchM);
+    drawOne(unitSph, 'eye', scratchM);
   };
 }
 
-/* 履带几何（页面级构建：局部 (u,v,z) 顶点 + 沿程参数 t） */
-function buildBeltGeo(Lb, R, W, N) {
+/* 软管 v2：A→B 多段悬链（中点 sag 下垂、side 侧偏），端部接头 + 弯头球。
+   segs=1 时即 V1 的两段式。 */
+function makeTubeHelper2(unitCyl, unitSph, scratchM) {
+  var _mats = [];
+  for (var i = 0; i < 5; i++) _mats.push(m4());
+  function basis(d, i) {
+    var rx = 0, ry = 1, rz = 0;
+    if (Math.abs(d[1]) > 0.95) { rx = 1; ry = 0; }
+    var cx = ry*d[2]-rz*d[1], cy = rz*d[0]-rx*d[2], cz = rx*d[1]-ry*d[0];
+    var cl = Math.hypot(cx,cy,cz)||1; cx/=cl; cy/=cl; cz/=cl;
+    var zx = cy*d[2]-cz*d[1], zy = cz*d[0]-cx*d[2], zz = cx*d[1]-cy*d[0];
+    var o = _mats[i];
+    o[0]=cx; o[1]=cy; o[2]=cz; o[3]=0;
+    o[4]=d[0]; o[5]=d[1]; o[6]=d[2]; o[7]=0;
+    o[8]=zx; o[9]=zy; o[10]=zz; o[11]=0;
+    o[12]=0; o[13]=0; o[14]=0; o[15]=1;
+    return o;
+  }
+  return function (drawOne, A, B, sag, r, side, segs) {
+    segs = Math.min(segs || 2, 4);
+    var mx = (A[0] + B[0]) / 2 + (side || 0);
+    var my = (A[1] + B[1]) / 2 - sag;
+    var mz = (A[2] + B[2]) / 2;
+    var pts = [A, [mx, my, mz], B];
+    if (segs >= 3) {
+      pts = [A];
+      for (var s = 1; s < segs; s++) {
+        var u = s / segs;
+        var iu = 1 - u;
+        pts.push([
+          iu*iu*A[0] + 2*iu*u*mx + u*u*B[0],
+          iu*iu*A[1] + 2*iu*u*my + u*u*B[1] + sag * 0.18 * Math.sin(u * PI),
+          iu*iu*A[2] + 2*iu*u*mz + u*u*B[2]
+        ]);
+      }
+      pts.push(B);
+    }
+    for (var i2 = 0; i2 < pts.length - 1; i2++) {
+      var a = pts[i2], b = pts[i2+1];
+      var dx = b[0]-a[0], dy = b[1]-a[1], dz = b[2]-a[2];
+      var L = Math.hypot(dx, dy, dz) || 1;
+      var bm = basis([dx/L, dy/L, dz/L], i2);
+      bm[12] = (a[0]+b[0])/2; bm[13] = (a[1]+b[1])/2; bm[14] = (a[2]+b[2])/2;
+      bm[0]*=r; bm[1]*=r; bm[2]*=r;
+      bm[4]*=L; bm[5]*=L; bm[6]*=L;
+      bm[8]*=r; bm[9]*=r; bm[10]*=r;
+      drawOne(unitCyl, 'tube', bm);
+      var rc = r * 1.32;
+      var em = basis([dx/L, dy/L, dz/L], 3);
+      em[12] = a[0]; em[13] = a[1]; em[14] = a[2];
+      em[0]*=rc; em[1]*=rc; em[2]*=rc;
+      em[4]*=0.038; em[5]*=0.038; em[6]*=0.038;
+      em[8]*=rc; em[9]*=rc; em[10]*=rc;
+      drawOne(unitSph, 'joint', em);
+    }
+    var dEnd = pts[pts.length-1];
+    var dPrev = pts[pts.length-2];
+    var ddx = dEnd[0]-dPrev[0], ddy = dEnd[1]-dPrev[1], ddz = dEnd[2]-dPrev[2];
+    var dl = Math.hypot(ddx,ddy,ddz)||1;
+    var ee = basis([ddx/dl, ddy/dl, ddz/dl], 4);
+    ee[12] = B[0]; ee[13] = B[1]; ee[14] = B[2];
+    var rce = r * 1.32;
+    ee[0]*=rce; ee[1]*=rce; ee[2]*=rce;
+    ee[4]*=0.042; ee[5]*=0.042; ee[6]*=0.042;
+    ee[8]*=rce; ee[9]*=rce; ee[10]*=rce;
+    drawOne(unitSph, 'joint', ee);
+  };
+}
+
+/* 履带板 v2：底板 + 梯形抓地齿 + 两侧垫板（带螺栓台）+ 中央导向凸缘 + 边缘链节板。
+   注意：每块鞋板的 t 参数恒为 tc（板中心），局部 x 只进 aPos.x——
+   V1 把 x 同时写进 t 与 aPos.x，鞋板在直段被拉长一倍并相互重叠。 */
+function buildBeltGeo2(Lb, R, W, N) {
   var total = 2 * Lb + 2 * PI * R;
   var g = { p: [], n: [], t: [], i: [], v: 0 };
   function bvert(x, y, z, nx, ny, nz, t) {
@@ -1713,66 +1985,72 @@ function buildBeltGeo(Lb, R, W, N) {
     return g.v++;
   }
   function bquad(a, b, c, d) { g.i.push(a, b, c, a, c, d); }
-  function linkBox(x0, x1, y0, y1, z0, z1, tc) {
-    var t0 = tc + x0 / total, t1 = tc + x1 / total;
+  function box(x0, x1, y0, y1, z0, z1, tc) {
     bquad(
-      bvert(x0, y0, z0, 0, 0, -1, t0), bvert(x1, y0, z0, 0, 0, -1, t1),
-      bvert(x1, y1, z0, 0, 0, -1, t1), bvert(x0, y1, z0, 0, 0, -1, t0));
+      bvert(x0, y0, z0, 0, 0, -1, tc), bvert(x1, y0, z0, 0, 0, -1, tc),
+      bvert(x1, y1, z0, 0, 0, -1, tc), bvert(x0, y1, z0, 0, 0, -1, tc));
     bquad(
-      bvert(x1, y0, z1, 0, 0, 1, t1), bvert(x0, y0, z1, 0, 0, 1, t0),
-      bvert(x0, y1, z1, 0, 0, 1, t0), bvert(x1, y1, z1, 0, 0, 1, t1));
+      bvert(x1, y0, z1, 0, 0, 1, tc), bvert(x0, y0, z1, 0, 0, 1, tc),
+      bvert(x0, y1, z1, 0, 0, 1, tc), bvert(x1, y1, z1, 0, 0, 1, tc));
     bquad(
-      bvert(x0, y1, z0, 0, 1, 0, t0), bvert(x0, y1, z1, 0, 1, 0, t0),
-      bvert(x1, y1, z1, 0, 1, 0, t1), bvert(x1, y1, z0, 0, 1, 0, t1));
+      bvert(x0, y1, z0, 0, 1, 0, tc), bvert(x0, y1, z1, 0, 1, 0, tc),
+      bvert(x1, y1, z1, 0, 1, 0, tc), bvert(x1, y1, z0, 0, 1, 0, tc));
     bquad(
-      bvert(x1, y0, z0, 0, -1, 0, t1), bvert(x1, y0, z1, 0, -1, 0, t1),
-      bvert(x0, y0, z1, 0, -1, 0, t0), bvert(x0, y0, z0, 0, -1, 0, t0));
+      bvert(x1, y0, z0, 0, -1, 0, tc), bvert(x1, y0, z1, 0, -1, 0, tc),
+      bvert(x0, y0, z1, 0, -1, 0, tc), bvert(x0, y0, z0, 0, -1, 0, tc));
     bquad(
-      bvert(x0, y0, z1, -1, 0, 0, t0), bvert(x0, y0, z0, -1, 0, 0, t0),
-      bvert(x0, y1, z0, -1, 0, 0, t0), bvert(x0, y1, z1, -1, 0, 0, t0));
+      bvert(x0, y0, z1, -1, 0, 0, tc), bvert(x0, y0, z0, -1, 0, 0, tc),
+      bvert(x0, y1, z0, -1, 0, 0, tc), bvert(x0, y1, z1, -1, 0, 0, tc));
     bquad(
-      bvert(x1, y0, z0, 1, 0, 0, t1), bvert(x1, y0, z1, 1, 0, 0, t1),
-      bvert(x1, y1, z1, 1, 0, 0, t1), bvert(x1, y1, z0, 1, 0, 0, t1));
+      bvert(x1, y0, z0, 1, 0, 0, tc), bvert(x1, y0, z1, 1, 0, 0, tc),
+      bvert(x1, y1, z1, 1, 0, 0, tc), bvert(x1, y1, z0, 1, 0, 0, tc));
   }
   var pitch = total / N;
+  var hl = pitch * 0.44;
   for (var i = 0; i < N; i++) {
     var tc = (i + 0.5) / N;
-    var hl = pitch * 0.44;
-    linkBox(-hl, hl, 0.018, 0.075, -W/2, W/2, tc);
-    linkBox(-hl*0.72, hl*0.72, 0.075, 0.125, -W/2+0.05, W/2-0.05, tc);
+    /* 底板 */
+    box(-hl, hl, 0.012, 0.052, -W/2, W/2, tc);
+    /* 中央抓地齿（梯形截面：上窄下宽，两侧斜面+端面+齿顶） */
+    (function () {
+      var gw0 = W * 0.185, gw1 = W * 0.115, y0 = 0.052, y1 = 0.118;
+      var dl = Math.hypot(y1 - y0, gw0 - gw1);
+      var nyl = (y1 - y0) / dl, nzl = (gw0 - gw1) / dl;
+      [[-1, -gw0, -gw1], [1, gw0, gw1]].forEach(function (sd) {
+        var s = sd[0], z0 = sd[1], z1 = sd[2];
+        bquad(
+          bvert(-hl, y0, z0, 0, nyl, nzl * s, tc),
+          bvert(hl, y0, z0, 0, nyl, nzl * s, tc),
+          bvert(hl, y1, z1, 0, nyl, nzl * s, tc),
+          bvert(-hl, y1, z1, 0, nyl, nzl * s, tc));
+      });
+      [-hl, hl].forEach(function (ex) {
+        var nx2 = ex > 0 ? 1 : -1;
+        bquad(
+          bvert(ex, y0, -gw0, nx2, 0, 0, tc), bvert(ex, y0, gw0, nx2, 0, 0, tc),
+          bvert(ex, y1, gw1, nx2, 0, 0, tc), bvert(ex, y1, -gw1, nx2, 0, 0, tc));
+      });
+      bquad(
+        bvert(-hl, y1, -gw1, 0, 1, 0, tc), bvert(-hl, y1, gw1, 0, 1, 0, tc),
+        bvert(hl, y1, gw1, 0, 1, 0, tc), bvert(hl, y1, -gw1, 0, 1, 0, tc));
+    })();
+    /* 两侧垫板 + 螺栓台 */
+    [-1, 1].forEach(function (s) {
+      var zA = s * W * 0.215, zB = s * W * 0.475;
+      box(-hl * 0.86, hl * 0.86, 0.052, 0.082, Math.min(zA, zB), Math.max(zA, zB), tc);
+      box(-0.028, 0.028, 0.082, 0.102, s * W * 0.305 - 0.03, s * W * 0.305 + 0.03, tc);
+    });
+    /* 中央导向凸缘（链轨内侧，骑在轮缘间） */
+    box(-hl * 0.8, hl * 0.8, -0.088, 0.005, -W * 0.10, W * 0.10, tc);
+    /* 边缘链节板 */
+    box(-hl, hl, -0.052, 0.022, -W/2 + 0.005, -W/2 + 0.045, tc);
+    box(-hl, hl, -0.052, 0.022, W/2 - 0.045, W/2 - 0.005, tc);
   }
   return { geo: g, total: total };
 }
-/* 动态软管：A→M→B 三段黑色橡胶管（每帧重算，随关节运动）。
-   makeTubeHelper(unitCyl, unitSph, scratchM) 返回 fn(drawOne, A, B, sag, r, side)
-   sag: 中点沿 -Y 下垂量；side: 水平侧偏。 */
-function makeTubeHelper(unitCyl, unitSph, scratchM) {
-  var mid = [0, 0, 0], d1v = [0, 0, 0], d2v = [0, 0, 0];
-  return function (drawOne, A, B, sag, r, side) {
-    mid[0] = (A[0] + B[0]) / 2 + (side || 0);
-    mid[1] = (A[1] + B[1]) / 2 - sag;
-    mid[2] = (A[2] + B[2]) / 2;
-    var dx1 = mid[0] - A[0], dy1 = mid[1] - A[1], dz1 = mid[2] - A[2];
-    var L1 = Math.hypot(dx1, dy1, dz1) || 1;
-    d1v[0] = dx1 / L1; d1v[1] = dy1 / L1; d1v[2] = dz1 / L1;
-    axisMat(A, d1v, r, L1, r, scratchM);
-    drawOne(unitCyl, 'tube', scratchM);
-    var dx2 = B[0] - mid[0], dy2 = B[1] - mid[1], dz2 = B[2] - mid[2];
-    var L2 = Math.hypot(dx2, dy2, dz2) || 1;
-    d2v[0] = dx2 / L2; d2v[1] = dy2 / L2; d2v[2] = dz2 / L2;
-    axisMat(mid, d2v, r, L2, r, scratchM);
-    drawOne(unitCyl, 'tube', scratchM);
-    var rc = r * 1.45;
-    axisMat(mid, d1v, rc, 0.025, rc, scratchM);
-    drawOne(unitSph, 'joint', scratchM); /* 弯头球 */
-    axisMat(A, d1v, rc, 0.035, rc, scratchM);
-    drawOne(unitSph, 'joint', scratchM); /* 端部接头 */
-  };
-}
 
-/* 履带绘制（pBelt 或 pDepthBelt） */
-var _beltMat = null;
-function drawBelt(app, mesh, model, travel, Lb, R, mat, depthPass) {
+/* 履带绘制（pBelt / pDepthBelt）——沿用 V1 修复后的 uniform 顺序 */
+function drawBelt2(app, mesh, model, travel, Lb, R, mat, depthPass) {
   var gl = app.gl;
   var prog = depthPass ? app.pDepthBelt : app.pBelt;
   app.useProg(prog);
@@ -1784,27 +2062,87 @@ function drawBelt(app, mesh, model, travel, Lb, R, mat, depthPass) {
     gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, 0);
   } else {
     app.setLightU(prog);
-    if (!_beltMat) {
-      _beltMat = Mat(0x2a2a2e, [0.07, 0.07, 0.075], 10, { metal: 0.48, mud: 0.5 });
-    }
-    app.drawMat(prog, mesh, mat || _beltMat, model);
+    if (!mat) mat = Mat(0x2a2a2e, [0.07, 0.07, 0.075], 10, { metal: 0.5, mud: 0.5 });
+    app.drawMat(prog, mesh, mat, model);
   }
 }
 
+// Paired shoulder blocks, stepped sidewalls and bolted planetary hub.
+function wheel(app, r, width, count) {
+  var tire = new Geo(), hub = new Geo();
+  function drum(g, radius, length) {
+    g.cyl(RX(PI/2), radius*r, radius*r, length*width, 48, true);
+  }
+  drum(tire, .93, .84);
+  drum(tire, .88, .96);
+  drum(tire, .79, 1);
+  drum(tire, .64, 1.025);
+  drum(hub, .55, 1.05);
+  drum(hub, .48, 1.10);
+  drum(hub, .25, 1.22);
+  [-1,1].forEach(function(side) {
+    for (var i=0; i<count; i++) {
+      var a = (i + side*.13)*2*PI/count;
+      tire.box(m4chain(RZ(a),T(.942*r,0,side*.23*width),RX(side*.39)),
+               .053*r, 1.04*r/count, .26*width);
+    }
+    for (var j=0; j<10; j++) {
+      hub.cyl(m4chain(RZ(j*PI/5),T(.36*r,0,side*.57*width),RX(PI/2)),
+              .041*r,.041*r,.08*width,6,true);
+    }
+  });
+  return { tire: app.makeMesh(tire), hub: app.makeMesh(hub) };
+}
+
+// Cab dimensions are half extents in the vehicle frame.
+function cab(node, gl, paint, trim, glass, x, floor, hx, hz, height) {
+  var frame=new Geo(), panels=new Geo(), windows=new Geo(), lamps=new Geo();
+  var mid=floor+height/2, roof=floor+height;
+  panels.rbox(T(x,floor,0),hx+.04,.10,hz+.05,.05);
+  panels.rbox(T(x,roof,0),hx+.12,.075,hz+.1,.05);
+  frame.box(T(x,roof-.085,0),hx+.06,.03,hz+.055);
+  frame.rbox(T(x-.15,floor+.36,0),.28,.09,.32,.055);
+  frame.rbox(T(x-.38,floor+.60,0),.08,.32,.30,.055);
+  frame.box(T(x+hx-.16,floor+.25,0),.15,.15,hz-.06);
+  frame.box(m4chain(T(x+hx+.025,mid,-.18),RX(.64)),.015,height*.38,.014);
+  frame.box(T(x+hx+.025,floor+.25,.22),.018,.018,.38);
+  panels.rbox(T(x-.27,roof+.11,-.42),.29,.06,.22,.03);
+  [-1,1].forEach(function(s) {
+    windows.box(T(x+s*hx,mid,0),.009,height/2-.08,hz-.04);
+    windows.box(T(x,mid,s*hz),hx-.04,height/2-.08,.009);
+    [-1,1].forEach(function(t) {
+      frame.box(T(x+t*hx,mid,s*hz),.05,height/2,.05);
+    });
+    frame.box(T(x-hx*.24,floor+.36,s*(hz+.018)),.095,.022,.026);
+    frame.box(T(x-hx*.43,mid,s*hz),.022,height/2,.024);
+    frame.box(T(x,floor+.23,s*hz),hx,.025,.025);
+    frame.box(T(x+hx,roof-.2,s*(hz+.12)),.025,.025,.15);
+    frame.rbox(T(x+hx,roof-.31,s*(hz+.26)),.055,.14,.084,.035);
+    frame.rbox(T(x+hx+.08,roof,s*.68*hz),.09,.074,.14,.03);
+    lamps.box(T(x+hx+.175,roof,s*.68*hz),.01,.048,.112);
+  });
+  frame.cyl(T(x-.25,roof+.11,0),.108,.108,.09,20);
+  panels.cyl(T(x-.25,roof+.22,0),.085,.072,.14,20);
+  node.add(gl,panels,paint);
+  node.add(gl,frame,trim);
+  node.add(gl,lamps,Mat(0xfff4dc));
+  node.addGlass(gl,windows,glass);
+}
+
 global.V3D = {
+  wheel: wheel, cab: cab,
   PI: PI, rad: rad, clamp: clamp, lerp: lerp, nearAng: nearAng,
   T: T, S: S, RX: RX, RY: RY, RZ: RZ,
   m4: m4, m4ident: m4ident, m4mul: m4mul, m4chain: m4chain,
   m4persp: m4persp, m4ortho: m4ortho, m4lookAt: m4lookAt, m4inv: m4inv,
   pt: pt, n3: n3,
   Geo: Geo, makeMesh: makeMesh, makeBeltMesh: makeBeltMesh, bindMesh: bindMesh,
-  Node: Node, lin: lin, Mat: Mat, canvasTex: canvasTex, makeLabelTex: makeLabelTex,
+  Node: Node, lin: lin, Mat: Mat, canvasTex: canvasTex,
   createApp: createApp,
-  makeCylHelper: makeCylHelper,
-  makeTubeHelper: makeTubeHelper,
-  loft: function (geo, m, pts, opt) { return geo.loft(m, pts, opt); },
-  buildBeltGeo: buildBeltGeo,
-  drawBelt: drawBelt
+  makeCylHelper2: makeCylHelper2,
+  makeTubeHelper2: makeTubeHelper2,
+  buildBeltGeo2: buildBeltGeo2,
+  drawBelt2: drawBelt2
 };
 
 })(window);

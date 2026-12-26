@@ -40,7 +40,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--line); outline-
 
 /* ---------- 页面骨架 ---------- */
 .page {
-  max-width: 1280px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top, 0px) + 16px)
     calc(env(safe-area-inset-right, 0px) + 16px)
@@ -110,7 +110,7 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--line); outline-
 /* ---------- 模型箱卡片 ---------- */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   align-content: start;
 }
@@ -118,7 +118,9 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--line); outline-
   display: flex;
   gap: 14px;
   align-items: flex-start;
-  padding: 18px;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 18px;
   border-radius: 16px;
   background: var(--panel);
   border: 1px solid var(--hair);
@@ -130,46 +132,11 @@ button:focus-visible, a:focus-visible { outline: 1px solid var(--line); outline-
   transform: translateY(-2px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
 }
-.card-ico {
-  flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  color: var(--ink);
-  background: var(--panel-2);
-  border: 1px solid #e8e8e8;
-}
-.card-body { flex: 1; min-width: 0; }
-.card-body h2 { font-size: 15.5px; font-weight: 600; letter-spacing: 0.06em; }
-.card-body p { font-size: 12.5px; line-height: 1.7; color: var(--ink-dim); margin-top: 6px; }
-.card-tags { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
-.card-tags span {
-  font-size: 11px;
-  padding: 2.5px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--hair);
-  color: var(--ink-faint);
-  letter-spacing: 0.04em;
-}
-.card-go { margin-left: auto; align-self: center; color: var(--ink-faint); font-size: 15px; }
-.card:hover .card-go { color: var(--ink); }
-
-.card.ghost {
-  border-style: dashed;
-  background: transparent;
-  cursor: default;
-  justify-content: center;
-  align-items: center;
-  color: var(--ink-faint);
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  min-height: 120px;
-}
-.card.ghost:hover { transform: none; box-shadow: none; border-color: var(--hair); }
+.card img { width: 100%; height: auto; display: block; }
+.card-body { padding: 0 18px; }
+.card-body h2 { font-size: 17px; font-weight: 600; }
+.card-body small { margin-left: 6px; font: 13px monospace; color: #995009; }
+.card-body p { font-size: 13px; line-height: 1.7; color: var(--ink-dim); margin-top: 6px; }
 
 .credit {
   margin-top: 12px;
